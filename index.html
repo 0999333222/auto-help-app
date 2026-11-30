@@ -51,7 +51,7 @@ input,select{font:inherit;color:var(--text)}
 .t1{font-size:17px;font-weight:700}
 .t1 .y{color:var(--muted);font-weight:500}
 .prow{display:flex;align-items:center;gap:8px;margin-top:4px}
-.price{font-size:21px;font-weight:800}
+.price{display:inline-block;font-size:21px;font-weight:800;background:#16a34a;color:#fff;border-radius:12px;padding:6px 14px}
 .tag{font-size:12px;font-weight:700;color:var(--blue);background:var(--blue-l);padding:3px 8px;border-radius:6px}
 .sub{color:var(--muted);font-size:13.5px;margin-top:6px}
 .ago{color:#a0a7b4;font-size:12px;margin-top:4px}
@@ -82,7 +82,7 @@ input,select{font:inherit;color:var(--text)}
 .drow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .share{flex:none;width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}
 .share svg,.ic svg{width:20px;height:20px;stroke:var(--blue);fill:none;stroke-width:1.9}
-.dprice{font-size:26px;font-weight:800;margin-top:2px}
+.dprice{display:inline-block;font-size:26px;font-weight:800;margin-top:6px;background:#16a34a;color:#fff;border-radius:12px;padding:6px 14px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px}
 .spec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;gap:10px;align-items:center}
 .spec .ic{width:34px;height:34px;border-radius:10px;background:var(--blue-l);display:grid;place-items:center;flex:none}
@@ -206,7 +206,7 @@ function motorLine(c){
   return [eng, c.fuel].filter(Boolean).join(" ");
 }
 function fuelLine(c){ return motorLine(c); }
-function subLine(c){ return [c.mileage || null, motorLine(c) || null, c.gearbox || null, c.city].filter(Boolean).join(" · "); }
+function subLine(c){ return [c.mileage || null, motorLine(c) || null, c.gearbox || null, c.city].filter(Boolean).map(capSpec).join(" · "); }
 function infoText(c){ return (c.info || "").trim(); }
 function phoneByName(name, fallbackIdx){
   const list = (CFG && CFG.phones) || [];
@@ -306,7 +306,7 @@ function cardHTML(c){
   return `<article class="card" data-id="${c.id}">
     <div class="ph" ${ph}><span class="cnt">📷 1/${Math.max(1,c.photos.length)}</span>
       <button class="heart ${FAV.has(c.id)?"on":""}" data-fav="${c.id}" aria-label="В избранное">${ICON.heart}</button></div>
-    <div class="cb"><div class="t1">${esc(c.title)}${c.year?`, <span class="y">${c.year}</span>`:""}</div>
+    <div class="cb"><div class="t1">${esc(c.title)}</div>
       <div class="prow"><span class="price">${money(c.price,c.currency)}</span>${c.price?'<span class="tag">Лизинг</span>':""}</div>
       <div class="sub">${esc(subLine(c))}</div>
       <div class="ago">${c.added?"Добавлено "+ago(c.added):""}</div></div></article>`;
@@ -460,7 +460,16 @@ function calcWidget(host, {price=null, currency="USD", fixedCurrency=false}={}){
 }
 
 /* ---------- detail ---------- */
-function specTile(icon,k,v){ return `<div class="spec"><div class="ic">${ICON[icon]}</div><div><div class="k">${k}</div><div class="v">${esc(v||"—")}</div></div></div>`; }
+function capSpec(v){
+  if (v == null || v === "") return v;
+  const s = String(v);
+  if (s === "—" || s === "-" || s === "–") return s;
+  const ch = s.charAt(0);
+  if (ch >= "0" && ch <= "9") return s;
+  const up = ch.toLocaleUpperCase("ru-RU");
+  return up === ch ? s : up + s.slice(1);
+}
+function specTile(icon,k,v){ const shown = (v===0 || (v!=null && v!=="")) ? capSpec(v) : "—"; return `<div class="spec"><div class="ic">${ICON[icon]}</div><div><div class="k">${k}</div><div class="v">${esc(shown)}</div></div></div>`; }
 function sourceLabel(u){ u=(u||"").toLowerCase(); if(u.includes("t.me/")) return "Показать в канале"; if(u.includes("instagram")) return "Показать в Instagram"; if(u.includes("tiktok")) return "Смотреть в TikTok"; return "Открыть пост"; }
 function openDetail(id){
   const c = CARS.find(x=>x.id===id); if(!c) return;
@@ -475,7 +484,7 @@ function openDetail(id){
       <span class="cnt" id="gc">📷 1/${photos.length}</span>
       <button class="heart ${FAV.has(c.id)?"on":""}" data-fav="${c.id}">${ICON.heart}</button></div>
     ${photos.length>1?`<div class="thumbs" id="th">${photos.map((p,i)=>`<img src="${p}" data-i="${i}" class="${i?"":"on"}">`).join("")}</div>`:""}
-    <div class="dh"><div class="drow"><div><div class="t1" style="font-size:20px">${esc(c.title)}${c.year?`, <span class="y">${c.year}</span>`:""}</div>
+    <div class="dh"><div class="drow"><div><div class="t1" style="font-size:20px">${esc(c.title)}</div>
       <div class="dprice">${money(c.price,c.currency)}</div></div><button class="share" id="shr" aria-label="Поделиться">${ICON.share}</button></div>
       <div class="ago">${c.added?"Добавлено "+ago(c.added):""}</div></div>
     <div class="grid">${specTile("cal","Год",c.year)}${specTile("fuel","Мотор",motorLine(c))}

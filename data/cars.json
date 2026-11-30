@@ -14,8 +14,8 @@
    "engine": "3.0 бензин",
    "fuel": "бензин",
    "motor": "3.0 бензин",
-   "gearbox": "автомат",
-   "drive": "полный",
+   "gearbox": "Автомат",
+   "drive": "Полный",
    "photos": [
     "photos/7.jpg",
     "photos/7_2.jpg",
@@ -56,7 +56,7 @@
    "engine": "3.0 газ/бензин",
    "fuel": "бензин/газ",
    "motor": "3.0 газ/бензин",
-   "gearbox": "автомат",
+   "gearbox": "Автомат",
    "drive": "",
    "photos": [
     "photos/5.jpg",
