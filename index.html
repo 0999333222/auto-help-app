@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <title>AUTO-HELP — авто в наличии</title>
 <script>
-window.AH_VERSION = "1796059432";
+window.AH_VERSION = "1796059556";
 (function(){
   if (!window.fetch) return;
   fetch("version.json?t=" + Date.now(), {cache:"no-store"})
@@ -27,7 +27,7 @@ window.AH_VERSION = "1796059432";
 </script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1796059432") format("truetype")}
+@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1796059556") format("truetype")}
 :root{
   --blue:#1a6dff; --blue-d:#0b4fd1; --blue-l:#e8f0ff; --bg:#ffffff; --card:#f4f6fa; --line:#e4e8ef;
   --text:#111827; --muted:#7b8494; --ok:#16a34a; --r:16px;
@@ -111,9 +111,11 @@ input,select{font:inherit;color:var(--text)}
 .gal .heart{top:12px;right:12px}
 .thumbs{display:flex;gap:6px;overflow-x:auto;padding:8px 14px 0;scrollbar-width:none}
 .thumbs img{flex:none;width:64px;aspect-ratio:4/3;height:48px;object-fit:cover;border-radius:8px;opacity:.55;border:2px solid transparent;background:#1c1c1e}
-.svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0}
-.svc-grid .spec .ic{font-size:18px;line-height:1}
-.svc-grid .spec:last-child:nth-child(odd){grid-column:1 / -1}
+.svc-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:0}
+.svc-tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 4px 9px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:5px}
+.svc-tile .ic{width:32px;height:32px;border-radius:50%;background:var(--blue-l);display:grid;place-items:center;flex:none}
+.svc-tile .ic svg{width:18px;height:18px;stroke:#1554d6;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.svc-tile .v{font-size:13px;font-weight:600;line-height:1.2;color:var(--text)}
 .thumbs img.on{opacity:1;border-color:var(--blue)}
 .dh{padding:12px 14px 0}
 .drow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -176,7 +178,7 @@ input,select{font:inherit;color:var(--text)}
 </head>
 <body>
 <header class="hdr">
-  <div class="logo"><img src="logo.png?v=1796059432" alt="AUTO-HELP" width="106" height="52"></div>
+  <div class="logo"><img src="logo.png?v=1796059556" alt="AUTO-HELP" width="106" height="52"></div>
   <div class="soc" id="soc"></div>
 </header>
 
@@ -252,13 +254,22 @@ function photoFrame(src){
   if (!src) return "";
   return `<img class="bg" src="${src}" alt="" aria-hidden="true"><img class="pic" src="${src}" alt="">`;
 }
+const SVC_ICONS = {
+  exchange:'<svg viewBox="0 0 24 24"><path d="M4 8h13"/><path d="M14 5l3 3-3 3"/><path d="M20 16H7"/><path d="M10 13l-3 3 3 3"/></svg>',
+  cash:'<svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="11" rx="2"/><circle cx="12" cy="12" r="2.2"/><path d="M6.5 12h.01M17.5 12h.01"/></svg>',
+  handshake:'<svg viewBox="0 0 24 24"><path d="M8 12.5 5.6 10a1.7 1.7 0 0 1 2.4-2.4l2.5 2.5"/><path d="M16 12.5 18.4 10a1.7 1.7 0 0 0-2.4-2.4l-2.2 2.2"/><path d="M9.2 11.2 12 14a2 2 0 0 0 2.8 0l1.5-1.5"/><path d="M7.8 13.6 9.7 15.5a2.8 2.8 0 0 0 4 0l.8-.8"/><path d="M6.5 15.2l1.3 1.3a3.4 3.4 0 0 0 4.8 0"/></svg>',
+  lease:'<svg viewBox="0 0 24 24"><path d="M7 3.5h7.5L19 8v12.5a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-16a1 1 0 0 1 1-1z"/><path d="M14.5 3.5V8H19"/><circle cx="9.3" cy="13.2" r="1.15"/><circle cx="14.7" cy="17.7" r="1.15"/><path d="M14.5 12.6l-5 6.2"/></svg>',
+  truck:'<svg viewBox="0 0 24 24"><path d="M3 8h10v8H3z"/><path d="M13 11h3.6L19 14v2h-6"/><circle cx="6.5" cy="17.2" r="1.55"/><circle cx="16.5" cy="17.2" r="1.55"/><path d="M8.2 17.2h6.5"/></svg>',
+  pawn:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M7.6 13.3 9.1 10.8h5.8l1.5 2.5"/><path d="M7.2 13.3h9.6v2.1H7.2z"/><circle cx="9.3" cy="15.4" r=".85"/><circle cx="14.7" cy="15.4" r=".85"/></svg>'
+};
 function servicesHTML(){
   const items = (CFG && Array.isArray(CFG.services)) ? CFG.services : [];
   if (!items.length) return "";
   const tiles = items.map(s => {
-    const icon = esc(s.icon || "");
+    const key = String(s.icon || "").trim();
+    const svg = SVC_ICONS[key] || SVC_ICONS.exchange;
     const label = esc(s.label || "");
-    return `<div class="spec"><div class="ic">${icon}</div><div class="v">${label}</div></div>`;
+    return `<div class="svc-tile"><div class="ic">${svg}</div><div class="v">${label}</div></div>`;
   }).join("");
   return `<div class="info-block"><div class="sect">Наши услуги</div><div class="svc-grid">${tiles}</div></div>`;
 }
@@ -316,7 +327,7 @@ function e164(tel){
 function callLandingUrl(tel, name){
   const d = phoneDigits(tel);
   if (!d) return "";
-  const ver = (window.AH_VERSION && window.AH_VERSION !== "1796059432") ? window.AH_VERSION : "";
+  const ver = (window.AH_VERSION && window.AH_VERSION !== "1796059556") ? window.AH_VERSION : "";
   const q = "n=" + encodeURIComponent(d)
     + (name ? "&name=" + encodeURIComponent(name) : "")
     + (ver ? "&v=" + encodeURIComponent(ver) : "");
