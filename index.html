@@ -7,6 +7,7 @@
 <title>AUTO-HELP — авто в наличии</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
+@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf") format("truetype")}
 :root{
   --blue:#1a6dff; --blue-d:#0b4fd1; --blue-l:#e8f0ff; --bg:#ffffff; --card:#f4f6fa; --line:#e4e8ef;
   --text:#111827; --muted:#7b8494; --ok:#16a34a; --r:16px;
@@ -18,16 +19,21 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 a{color:inherit;text-decoration:none}
 input,select{font:inherit;color:var(--text)}
 .hidden{display:none!important}
-/* header */
-.hdr{position:sticky;top:0;z-index:20;background:linear-gradient(90deg,#4FA3FF 0%,#2F7BEA 100%);display:flex;align-items:center;justify-content:space-between;padding:10px 14px 10px;border-bottom:0;box-shadow:0 2px 10px rgba(15,70,160,.22)}
+/* header v3 — white, sporty italic wordmark */
+.hdr{position:sticky;top:0;z-index:20;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:11px 14px 10px;border-bottom:1px solid #e8eef6;box-shadow:0 1px 8px rgba(17,40,90,.04)}
 .logo{display:flex;align-items:center;gap:10px;min-width:0}
-.logo .badge{width:40px;height:40px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 1px 4px rgba(11,26,51,.14)}
-.logo .badge svg{width:30px;height:20px;display:block}
-.logo .word{font-weight:900;font-size:20px;letter-spacing:.6px;line-height:1;white-space:nowrap;color:#fff;-webkit-text-stroke:1px #0b1a33;paint-order:stroke fill;text-shadow:-1px -1px 0 #0b1a33,1px -1px 0 #0b1a33,-1px 1px 0 #0b1a33,1px 1px 0 #0b1a33,0 1px 0 #0b1a33}
-.logo .word span{color:#fff;-webkit-text-stroke:1px #0b1a33}
+.logo .badge{width:38px;height:38px;border-radius:50%;background:linear-gradient(180deg,#2f7bff,#1554d6);display:grid;place-items:center;flex:none;box-shadow:0 3px 8px rgba(21,84,214,.3)}
+.logo .badge svg{width:26px;height:16px;display:block}
+.logo .word{font-family:"Exo 2",-apple-system,sans-serif;font-style:italic;font-weight:800;font-size:22px;letter-spacing:-.2px;line-height:1;white-space:nowrap;color:#1554d6;position:relative;padding-bottom:5px}
+.logo .word span{color:#1554d6}
+.logo .word::after{content:"";position:absolute;left:0;right:2px;bottom:0;height:3px;border-radius:2px;background:linear-gradient(90deg,#1554d6,#5aa2ff)}
 .soc{display:flex;gap:8px;flex:none}
-.soc a{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 1px 4px rgba(11,26,51,.14)}
-.soc svg{width:18px;height:18px}
+.soc a{width:34px;height:34px;border-radius:50%;background:#1554d6;display:grid;place-items:center;box-shadow:0 3px 8px rgba(21,84,214,.28)}
+.soc svg{width:17px;height:17px}
+.soc a svg[fill]:not([fill="none"]){fill:#fff}
+.soc a svg[stroke]{stroke:#fff}
+.soc a svg [fill]:not([fill="none"]){fill:#fff!important}
+.soc a svg [stroke]{stroke:#fff!important}
 /* pills */
 .bar{display:flex;align-items:center;gap:8px;padding:12px 14px 6px}
 .pills{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
@@ -137,7 +143,7 @@ input,select{font:inherit;color:var(--text)}
 <body>
 <header class="hdr">
   <div class="logo">
-    <div class="badge" aria-hidden="true"><svg viewBox="0 0 68 40" xmlns="http://www.w3.org/2000/svg"><ellipse cx="34" cy="36.4" rx="22" ry="2.1" fill="#0b1a33" opacity=".12"/><path fill="#1570ef" d="M11.2 20.5c.25-1.25 1.15-2.2 2.45-2.65l3.5-1.15L21.4 9.4A3.5 3.5 0 0 1 24.5 7.5h18.2c1.5 0 2.85.82 3.5 2.15L50 18.1l4.2.5c2.35.3 4.3 2.05 4.3 4.55v2.1A2.15 2.15 0 0 1 56.35 27.4H11.5A2.15 2.15 0 0 1 9.35 25.25v-1.45c0-.55.2-1.2.35-1.3z"/><path fill="#eef5ff" d="M23.8 9.55 19.4 16.7h12.15V9.55H23.8zm13.15 0V16.7H49.4l-3.05-5.9c-.4-.8-1.2-1.25-2.05-1.25h-7.35z"/><circle cx="19.2" cy="28.15" r="5.15" fill="#0b1a33"/><circle cx="19.2" cy="28.15" r="2.05" fill="#fff"/><circle cx="48.9" cy="28.15" r="5.15" fill="#0b1a33"/><circle cx="48.9" cy="28.15" r="2.05" fill="#fff"/><ellipse cx="13.35" cy="20.55" rx="1.7" ry="1.05" fill="#ffe08a"/></svg></div>
+    <div class="badge" aria-hidden="true"><svg viewBox="0 0 68 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#fff" d="M8.8 20.4c.15-1 1-1.85 2.05-2.15L18.2 16 23.6 9.6A3 3 0 0 1 26 8.4h16.6c1.2 0 2.3.55 2.95 1.5l4.6 6.4 6.2.7c2.1.25 3.7 1.7 3.7 3.7v1.15c0 1-.85 1.8-1.9 1.8H10.5c-1 0-1.85-.8-1.85-1.8v-.8c0-.35.05-.7.15-.75z"/><path fill="#2a6dff" d="M25.2 10.15 20.4 16.2h13.3v-6.05H25.2zm14.3 0v6.05H47.6l-3.4-5.2c-.35-.5-.95-.85-1.55-.85h-3.15z"/><circle cx="18.4" cy="26.6" r="5.1" fill="#0b1a33"/><circle cx="18.4" cy="26.6" r="2" fill="#fff"/><circle cx="49.6" cy="26.6" r="5.1" fill="#0b1a33"/><circle cx="49.6" cy="26.6" r="2" fill="#fff"/><ellipse cx="12.2" cy="19.5" rx="1.8" ry="1" fill="#ffe08a"/></svg></div>
     <div class="word">AUTO<span>-</span>HELP</div>
   </div>
   <div class="soc" id="soc"></div>
@@ -499,7 +505,7 @@ $("#fab").onclick=searchSheet; $("#sortBtn").onclick=sortSheet;
 (async function init(){
   if (tg) {
     tg.ready(); tg.expand();
-    try{ tg.setHeaderColor("#2F7BEA"); tg.setBackgroundColor("#ffffff"); tg.setBottomBarColor && tg.setBottomBarColor("#ffffff"); }catch(e){}
+    try{ tg.setHeaderColor("#ffffff"); tg.setBackgroundColor("#ffffff"); tg.setBottomBarColor && tg.setBottomBarColor("#ffffff"); }catch(e){}
     tg.BackButton.onClick(()=>{ if($("#sheetHost").innerHTML) closeSheet(); else closeDetail(); });
   }
   try{
