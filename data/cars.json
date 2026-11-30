@@ -39,6 +39,7 @@
     "photos/7_20.jpg"
    ],
    "source_url": "https://www.instagram.com/p/DcvZsAhgMh5/",
+   "source_id": "ig:DcvZsAhgMh5",
    "city": "Днепр",
    "added": 1796056220
   },
@@ -71,6 +72,7 @@
     "photos/5_10.jpg"
    ],
    "source_url": "https://t.me/autohelp/7524",
+   "source_id": "tg:autohelp/7524",
    "city": "Днепр",
    "added": 1795440243
   },
@@ -103,6 +105,7 @@
     "photos/2_11.jpg"
    ],
    "source_url": "https://www.instagram.com/p/DgUbIYDkU9Y/",
+   "source_id": "ig:DgUbIYDkU9Y",
    "city": "Днепр",
    "added": 1795941671
   }

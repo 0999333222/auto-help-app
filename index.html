@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <title>AUTO-HELP — авто в наличии</title>
 <script>
-window.AH_VERSION = "1796058649";
+window.AH_VERSION = "1796058774";
 (function(){
   if (!window.fetch) return;
   fetch("version.json?t=" + Date.now(), {cache:"no-store"})
@@ -27,7 +27,7 @@ window.AH_VERSION = "1796058649";
 </script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1796058649") format("truetype")}
+@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1796058774") format("truetype")}
 :root{
   --blue:#1a6dff; --blue-d:#0b4fd1; --blue-l:#e8f0ff; --bg:#ffffff; --card:#f4f6fa; --line:#e4e8ef;
   --text:#111827; --muted:#7b8494; --ok:#16a34a; --r:16px;
@@ -158,7 +158,7 @@ input,select{font:inherit;color:var(--text)}
 </head>
 <body>
 <header class="hdr">
-  <div class="logo"><img src="logo.png?v=1796058649" alt="AUTO-HELP" width="106" height="52"></div>
+  <div class="logo"><img src="logo.png?v=1796058774" alt="AUTO-HELP" width="106" height="52"></div>
   <div class="soc" id="soc"></div>
 </header>
 
@@ -215,7 +215,25 @@ const saveFav = () => { localStorage.setItem("ah_fav", JSON.stringify([...FAV]))
 
 function haptic(t="light"){ try{ tg && tg.HapticFeedback.impactOccurred(t) }catch(e){} }
 function toast(t){ const d=document.createElement("div"); d.className="toast"; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2200); }
-function openUrl(u){ if(!u) return; if(tg && /^https:\/\/t\.me\//.test(u)) tg.openTelegramLink(u); else if(tg && /^https?:/.test(u)) tg.openLink(u); else location.href=u; }
+function openUrl(u){
+  if(!u) return;
+  if(tg && /^https:\/\/t\.me\//.test(u) && typeof tg.openTelegramLink==="function"){ tg.openTelegramLink(u); return; }
+  if(tg && /^https?:/.test(u) && typeof tg.openLink==="function"){
+    try{ tg.openLink(u, {try_instant_view:false}); return; }catch(e){}
+    try{ tg.openLink(u); return; }catch(e){}
+  }
+  location.href=u;
+}
+function postUrl(c){
+  const sid = String((c && c.source_id) || "").trim();
+  const mid = /^ig:(?:p:)?([A-Za-z0-9_-]+)$/i.exec(sid);
+  if (mid) return "https://www.instagram.com/p/" + mid[1] + "/";
+  const raw = String((c && c.source_url) || "").trim();
+  const ig = raw.match(/instagram\.com\/(?:p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i);
+  if (ig) return "https://www.instagram.com/p/" + ig[1] + "/";
+  if (/instagram\.com\//i.test(raw)) return "";
+  return raw.split("#")[0].split("?")[0];
+}
 function ago(ts){ if(!ts) return ""; const s=Math.max(0,NOW-ts), m=s/60, h=m/60, d=h/24;
   if(m<60) return `${Math.max(1,Math.round(m))} мин назад`; if(h<24) return `${Math.round(h)} ч назад`;
   if(d<30) return `${Math.round(d)} дн назад`; return `${Math.round(d/30)} мес назад`; }
@@ -250,7 +268,7 @@ function e164(tel){
 function callLandingUrl(tel, name){
   const d = phoneDigits(tel);
   if (!d) return "";
-  const ver = (window.AH_VERSION && window.AH_VERSION !== "1796058649") ? window.AH_VERSION : "";
+  const ver = (window.AH_VERSION && window.AH_VERSION !== "1796058774") ? window.AH_VERSION : "";
   const q = "n=" + encodeURIComponent(d)
     + (name ? "&name=" + encodeURIComponent(name) : "")
     + (ver ? "&v=" + encodeURIComponent(ver) : "");
@@ -519,7 +537,7 @@ function openDetail(id){
       <div class="copy">${vin ? "Копировать" : ""}</div>
     </button>
     ${info?`<div class="info-block"><div class="sect">Информация и комплектация</div><div class="desc">${esc(info)}</div></div>`:""}
-    ${c.source_url?`<button class="chan" id="src">${ICON.telegram.replace('fill="#229ED9"','fill="currentColor" width="16" height="16"')} ${sourceLabel(c.source_url)} ›</button>`:""}
+    ${postUrl(c)?`<button type="button" class="chan" id="src">${ICON.telegram.replace('fill="#229ED9"','fill="currentColor" width="16" height="16"')} ${sourceLabel(postUrl(c))} ›</button>`:""}
     <div class="btns">
       <div class="two">
         <a class="btn p" id="call0" href="tel:${esc(pRustam.tel)}">📱 ${esc(pRustam.name || "Рустам")}</a>
@@ -536,12 +554,12 @@ function openDetail(id){
   $("#vDetail .heart").onclick=()=>toggleFav(c.id);
   $("#map").onclick=()=>openUrl(CFG.maps_url);
   if($("#lead")) $("#lead").onclick=()=>leadSheet(c);
-  const src=$("#src"); if(src) src.onclick=()=>openUrl(c.source_url);
+  const src=$("#src"); if(src) src.onclick=()=>openUrl(postUrl(c));
   bindDial($("#call0"), pRustam); bindDial($("#call1"), pDavid);
   const vinBtn = $("#vinBtn");
   if(vinBtn) vinBtn.onclick = () => { if(!vin){ toast("VIN не указан"); return; } copyText(vin, "VIN скопирован"); };
   $("#shr").onclick=()=>{ const text=`${c.title}${c.year?", "+c.year:""} — ${money(c.price,c.currency)}\nAUTO-HELP, ${CFG.address}`;
-    const url = c.source_url || "https://t.me/Auto_Help_app";
+    const url = postUrl(c) || "https://t.me/Auto_Help_app";
     openUrl(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`); };
   calcWidget($("#dCalc"), {price: c.price, currency: c.currency, fixedCurrency: true});
   show("vDetail"); window.scrollTo(0,0);
