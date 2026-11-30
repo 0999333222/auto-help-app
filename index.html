@@ -21,12 +21,8 @@ input,select{font:inherit;color:var(--text)}
 .hidden{display:none!important}
 /* header v3 — white, sporty italic wordmark */
 .hdr{position:sticky;top:0;z-index:20;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:11px 14px 10px;border-bottom:1px solid #e8eef6;box-shadow:0 1px 8px rgba(17,40,90,.04)}
-.logo{display:flex;align-items:center;gap:10px;min-width:0}
-.logo .badge{width:38px;height:38px;border-radius:50%;background:linear-gradient(180deg,#2f7bff,#1554d6);display:grid;place-items:center;flex:none;box-shadow:0 3px 8px rgba(21,84,214,.3)}
-.logo .badge svg{width:26px;height:16px;display:block}
-.logo .word{font-family:"Exo 2",-apple-system,sans-serif;font-style:italic;font-weight:800;font-size:22px;letter-spacing:-.2px;line-height:1;white-space:nowrap;color:#1554d6;position:relative;padding-bottom:5px}
-.logo .word span{color:#1554d6}
-.logo .word::after{content:"";position:absolute;left:0;right:2px;bottom:0;height:3px;border-radius:2px;background:linear-gradient(90deg,#1554d6,#5aa2ff)}
+.logo{display:flex;align-items:center;min-width:0;flex:1;margin-right:10px}
+.logo img{height:52px;width:auto;max-width:100%;object-fit:contain;display:block}
 .soc{display:flex;gap:8px;flex:none}
 .soc a{width:34px;height:34px;border-radius:50%;background:#1554d6;display:grid;place-items:center;box-shadow:0 3px 8px rgba(21,84,214,.28)}
 .soc svg{width:17px;height:17px}
@@ -142,10 +138,7 @@ input,select{font:inherit;color:var(--text)}
 </head>
 <body>
 <header class="hdr">
-  <div class="logo">
-    <div class="badge" aria-hidden="true"><svg viewBox="0 0 68 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#fff" d="M8.8 20.4c.15-1 1-1.85 2.05-2.15L18.2 16 23.6 9.6A3 3 0 0 1 26 8.4h16.6c1.2 0 2.3.55 2.95 1.5l4.6 6.4 6.2.7c2.1.25 3.7 1.7 3.7 3.7v1.15c0 1-.85 1.8-1.9 1.8H10.5c-1 0-1.85-.8-1.85-1.8v-.8c0-.35.05-.7.15-.75z"/><path fill="#2a6dff" d="M25.2 10.15 20.4 16.2h13.3v-6.05H25.2zm14.3 0v6.05H47.6l-3.4-5.2c-.35-.5-.95-.85-1.55-.85h-3.15z"/><circle cx="18.4" cy="26.6" r="5.1" fill="#0b1a33"/><circle cx="18.4" cy="26.6" r="2" fill="#fff"/><circle cx="49.6" cy="26.6" r="5.1" fill="#0b1a33"/><circle cx="49.6" cy="26.6" r="2" fill="#fff"/><ellipse cx="12.2" cy="19.5" rx="1.8" ry="1" fill="#ffe08a"/></svg></div>
-    <div class="word">AUTO<span>-</span>HELP</div>
-  </div>
+  <div class="logo"><img src="logo.png" alt="AUTO-HELP" width="106" height="52"></div>
   <div class="soc" id="soc"></div>
 </header>
 
@@ -219,21 +212,69 @@ function phoneByName(name, fallbackIdx){
   const list = (CFG && CFG.phones) || [];
   return list.find(p => (p.name || "").toLowerCase() === name.toLowerCase()) || list[fallbackIdx] || {name, tel:"", display:""};
 }
-function dial(tel){
-  const href = "tel:" + String(tel || "").replace(/[^\d+]/g, "");
-  if (href === "tel:") return;
-  try { location.href = href; }
-  catch(e){
-    const a = document.createElement("a");
-    a.href = href; a.target = "_blank"; a.rel = "noopener";
-    document.body.appendChild(a); a.click(); a.remove();
-  }
+function phoneDigits(tel){
+  let d = String(tel || "").replace(/\D/g, "");
+  if (d.length === 10 && d.startsWith("0")) d = "380" + d.slice(1);
+  return d;
+}
+function prettyTel(tel){
+  const d = phoneDigits(tel);
+  if (d.length === 12 && d.startsWith("380"))
+    return `+380 ${d.slice(3,5)} ${d.slice(5,8)} ${d.slice(8,10)} ${d.slice(10,12)}`;
+  return d ? "+"+d : "";
+}
+function e164(tel){
+  const d = phoneDigits(tel);
+  return d ? "+"+d : "";
+}
+function callLandingUrl(tel, name){
+  const d = phoneDigits(tel);
+  if (!d) return "";
+  const q = "n=" + encodeURIComponent(d) + (name ? "&name=" + encodeURIComponent(name) : "");
+  const hashless = location.href.split("#")[0];
+  if (location.protocol === "https:") return new URL("call.html?" + q, hashless).href;
+  return "https://0999333222.github.io/auto-help-app/call.html?" + q;
 }
 async function copyText(v, okMsg){
   try { await navigator.clipboard.writeText(v); toast(okMsg); return; } catch(e){}
   const ta = document.createElement("textarea"); ta.value = v; document.body.appendChild(ta); ta.select();
   try { document.execCommand("copy"); toast(okMsg); } catch(_) { toast(v); }
   ta.remove();
+}
+function copyNumber(tel){
+  const pretty = prettyTel(tel) || e164(tel);
+  if (!pretty) return;
+  copyText(pretty, "Номер скопирован: " + pretty);
+}
+function dial(tel, name){
+  const num = e164(tel);
+  if (!num) return;
+  copyNumber(num);
+  haptic("medium");
+  if (tg && typeof tg.openLink === "function") {
+    const url = callLandingUrl(num, name);
+    try { tg.openLink(url); return; } catch(e){}
+  }
+  try { location.href = "tel:" + num; }
+  catch(e){
+    const a = document.createElement("a");
+    a.href = "tel:" + num; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+}
+function bindDial(el, phone){
+  if (!el) return;
+  el.addEventListener("click", ev => {
+    const tel = (phone && phone.tel) || (el.getAttribute("href") || "").replace(/^tel:/i, "");
+    const name = (phone && phone.name) || "";
+    if (tg) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      dial(tel, name);
+    } else {
+      copyNumber(tel);
+    }
+  });
 }
 
 async function api(path, body){
@@ -464,8 +505,7 @@ function openDetail(id){
   $("#map").onclick=()=>openUrl(CFG.maps_url);
   if($("#lead")) $("#lead").onclick=()=>leadSheet(c);
   const src=$("#src"); if(src) src.onclick=()=>openUrl(c.source_url);
-  const bindDial = el => { if(!el) return; el.addEventListener("click", ev => { ev.preventDefault(); dial(el.getAttribute("href") || ""); }); };
-  bindDial($("#call0")); bindDial($("#call1"));
+  bindDial($("#call0"), pRustam); bindDial($("#call1"), pDavid);
   const vinBtn = $("#vinBtn");
   if(vinBtn) vinBtn.onclick = () => { if(!vin){ toast("VIN не указан"); return; } copyText(vin, "VIN скопирован"); };
   $("#shr").onclick=()=>{ const text=`${c.title}${c.year?", "+c.year:""} — ${money(c.price,c.currency)}\nAUTO-HELP, ${CFG.address}`;
@@ -480,10 +520,11 @@ function closeDetail(){ st.detail=null; if(tg) tg.BackButton.hide(); setTab(st.t
 /* ---------- contacts ---------- */
 function renderContacts(){
   $("#contactsHost").innerHTML = `<div class="h2">Контакты</div>
-    <div class="box">${CFG.phones.map(p=>`<div class="crow"><div><b>${p.display}</b><div style="color:var(--muted);font-size:13px">${p.name}</div></div><a class="mini" href="tel:${p.tel}">Позвонить</a></div>`).join("")}</div>
+    <div class="box">${CFG.phones.map(p=>`<div class="crow"><div><b>${esc(p.display)}</b><div style="color:var(--muted);font-size:13px">${esc(p.name)}</div></div><a class="mini" href="tel:${esc(p.tel)}">Позвонить</a></div>`).join("")}</div>
     <div class="box"><div class="crow"><div><b>📍 Адрес</b><div style="font-size:14px">${esc(CFG.address)}</div></div><button class="mini" id="cmap">Карта</button></div></div>
     <div class="box"><b>Мы в соцсетях</b><div class="soc" style="margin-top:10px;gap:10px">${socLinks()}</div></div>`;
   $("#cmap").onclick=()=>openUrl(CFG.maps_url); bindSoc($("#contactsHost"));
+  $("#contactsHost").querySelectorAll("a[href^='tel:']").forEach((a,i)=>bindDial(a, CFG.phones[i]));
 }
 function socLinks(){ return Object.entries(CFG.socials).map(([k,u])=>`<a href="${u}" data-u="${u}" aria-label="${k}">${ICON[k]}</a>`).join(""); }
 function bindSoc(root){ root.querySelectorAll("[data-u]").forEach(a=>a.onclick=e=>{e.preventDefault(); openUrl(a.dataset.u);}); }
