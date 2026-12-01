@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <title>AUTO-HELP — авто в наличии</title>
 <script>
-window.AH_VERSION = "1796064954";
+window.AH_VERSION = "1796089756";
 (function(){
   if (!window.fetch) return;
   fetch("version.json?t=" + Date.now(), {cache:"no-store"})
@@ -27,7 +27,7 @@ window.AH_VERSION = "1796064954";
 </script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1796064954") format("truetype")}
+@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1796089756") format("truetype")}
 :root{
   --blue:#1a6dff; --blue-d:#0b4fd1; --blue-l:#e8f0ff; --bg:#ffffff; --card:#f4f6fa; --line:#e4e8ef;
   --text:#111827; --muted:#7b8494; --ok:#16a34a; --r:16px;
@@ -185,7 +185,7 @@ input,select{font:inherit;color:var(--text)}
 </head>
 <body>
 <header class="hdr">
-  <div class="logo"><img src="logo.png?v=1796064954" alt="AUTO-HELP" width="106" height="52"></div>
+  <div class="logo"><img src="logo.png?v=1796089756" alt="AUTO-HELP" width="106" height="52"></div>
   <div class="soc" id="soc"></div>
 </header>
 
@@ -353,7 +353,7 @@ function e164(tel){
 function callLandingUrl(tel, name){
   const d = phoneDigits(tel);
   if (!d) return "";
-  const ver = (window.AH_VERSION && window.AH_VERSION !== "1796064954") ? window.AH_VERSION : "";
+  const ver = (window.AH_VERSION && window.AH_VERSION !== "1796089756") ? window.AH_VERSION : "";
   const q = "n=" + encodeURIComponent(d)
     + (name ? "&name=" + encodeURIComponent(name) : "")
     + (ver ? "&v=" + encodeURIComponent(ver) : "");
@@ -691,6 +691,27 @@ function setTab(t){
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{haptic(); setTab(b.dataset.tab);});
 $("#fab").onclick=searchSheet; $("#sortBtn").onclick=sortSheet;
 
+function requestedCarId(){
+  const parse = (s) => {
+    if (s == null || s === "") return 0;
+    const m = String(s).match(/^(?:car[_=-])?(\d+)$/i);
+    return m ? +m[1] : 0;
+  };
+  const hash = (location.hash || "").match(/(?:^|#|&)car=(\d+)/i);
+  if (hash) return +hash[1];
+  try {
+    const q = new URLSearchParams(location.search);
+    for (const key of ["car", "startapp", "start_param"]) {
+      const id = parse(q.get(key));
+      if (id) return id;
+    }
+  } catch (e) {}
+  const sp = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+  const fromStart = parse(sp);
+  if (fromStart) return fromStart;
+  return 0;
+}
+
 (async function init(){
   if (tg) {
     tg.ready(); tg.expand();
@@ -707,7 +728,7 @@ $("#fab").onclick=searchSheet; $("#sortBtn").onclick=sortSheet;
   $("#soc").innerHTML = socLinks(); bindSoc($("#soc"));
   FAV = new Set([...FAV].filter(id=>CARS.some(c=>c.id===id))); saveFav();
   renderPills(); renderList();
-  const m = location.hash.match(/car=(\d+)/); if(m) openDetail(+m[1]);
+  const cid = requestedCarId(); if(cid) openDetail(cid);
   else if (/#(calc|lease|leasing)\b/i.test(location.hash)) setTab("calc");
 })();
 </script>
