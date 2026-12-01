@@ -288,6 +288,41 @@
    "source_id": "ig:DcvZsAhgMh5",
    "city": "Днепр",
    "added": 1796056220
+  },
+  {
+   "id": 2,
+   "title": "Opel Astra",
+   "make": "Opel",
+   "year": 2006,
+   "price": 3399,
+   "currency": "USD",
+   "mileage": "",
+   "description": "1.8 Бензин. Механика. Передний привод. По кузову без замечаний на свои года. Технически хорошая! 2 стеклоподъемника, климат-контроль, бортовой компьютер, мультимедиа с Bluetooth.",
+   "info": "По кузову без замечаний на свои года. Технически хорошая! 2 стеклоподъемника, климат-контроль, бортовой компьютер, мультимедиа с Bluetooth.",
+   "vin": "Y6DOAHL4855150911",
+   "engine": "1.8 Бензин",
+   "fuel": "бензин",
+   "motor": "1.8 Бензин",
+   "gearbox": "Механика",
+   "drive": "Передний",
+   "photos": [
+    "photos/2.jpg",
+    "photos/2_2.jpg",
+    "photos/2_3.jpg",
+    "photos/2_4.jpg",
+    "photos/2_5.jpg",
+    "photos/2_6.jpg",
+    "photos/2_7.jpg",
+    "photos/2_8.jpg",
+    "photos/2_9.jpg",
+    "photos/2_10.jpg",
+    "photos/2_11.jpg",
+    "photos/2_12.jpg"
+   ],
+   "source_url": "https://www.instagram.com/p/DgUbIYDkU9Y/",
+   "source_id": "ig:DgUbIYDkU9Y",
+   "city": "Днепр",
+   "added": 1795941671
   }
  ]
 }
