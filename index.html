@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <title>AUTO-HELP — авто в наличии</title>
 <script>
-window.AH_VERSION = "1796323285";
+window.AH_VERSION = "1796324324";
 (function(){
   if (!window.fetch) return;
   fetch("version.json?t=" + Date.now(), {cache:"no-store"})
@@ -27,7 +27,7 @@ window.AH_VERSION = "1796323285";
 </script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1796323285") format("truetype")}
+@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1796324324") format("truetype")}
 :root{
   --blue:#1a6dff; --blue-d:#0b4fd1; --blue-l:#e8f0ff; --bg:#ffffff; --card:#f4f6fa; --line:#e4e8ef;
   --text:#111827; --muted:#7b8494; --ok:#16a34a; --r:16px;
@@ -64,26 +64,19 @@ input,select{font:inherit;color:var(--text)}
 .list .empty{grid-column:1 / -1}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;padding:6px;display:flex;flex-direction:column;min-width:0;cursor:pointer}
 .card .ph{border-radius:12px;flex:none}
-.card .ph.th img.pic{object-fit:cover}
 .card .ph .cnt{left:7px;bottom:7px;font-size:10.5px;padding:2px 6px;border-radius:6px}
 .card .heart{width:30px;height:30px;right:7px;top:7px}
 .card .heart svg{width:17px;height:17px}
 .badge-new{position:absolute;left:7px;top:7px;z-index:2;background:#14532d;color:#fff;font-size:11px;font-weight:700;line-height:1;padding:5px 8px;border-radius:7px;letter-spacing:.1px}
-.ph,.slide-box{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:#1c1c1e}
+.ph,.slide-box{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:#e9edf4 center/cover no-repeat}
 .ph::before,.slide-box::before{content:"";display:block;padding-top:75%}
 @supports (aspect-ratio:4/3){
   .ph::before,.slide-box::before{content:none;display:none;padding-top:0}
 }
-.ph img.bg,.ph img.pic,.slide-box img.bg,.slide-box img.pic{
-  position:absolute;inset:0;width:100%;height:100%;display:block;border:0
-}
-.ph img.bg,.slide-box img.bg{
-  object-fit:cover;filter:blur(20px) saturate(1.08);transform:scale(1.14);
-  pointer-events:none;user-select:none;opacity:0
-}
-.ph:not(.is-43) img.bg,.slide-box:not(.is-43) img.bg{opacity:1}
-.ph img.pic,.slide-box img.pic{object-fit:contain;z-index:1;background:transparent}
-.ph.is-43 img.pic,.slide-box.is-43 img.pic{object-fit:cover}
+.slide-box{aspect-ratio:var(--r,4/3)}
+.slide-box::before{padding-top:calc(100% / var(--rn,1.3333))}
+.ph img.pic,.slide-box img.pic{position:absolute;inset:0;width:100%;height:100%;display:block;border:0;object-fit:cover;object-position:center;background:transparent;opacity:0;transition:opacity .18s ease-out}
+.ph img.pic.ld,.slide-box img.pic.ld{opacity:1}
 .ph .cnt{position:absolute;left:10px;bottom:10px;z-index:2;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:600;padding:4px 8px;border-radius:8px}
 .heart{position:absolute;right:10px;top:10px;z-index:2;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 1px 6px rgba(0,0,0,.15)}
 .heart svg{width:20px;height:20px;stroke:#1f2937;fill:none;stroke-width:2}
@@ -119,14 +112,14 @@ input,select{font:inherit;color:var(--text)}
 .h2{font-size:22px;font-weight:800;margin:4px 0 12px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
 /* detail */
-.gal{position:relative;width:100%;background:#1c1c1e}
+.gal{position:relative;width:100%;background:#e9edf4}
 .slides{display:flex;width:100%;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .slides::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;width:100%;max-width:100%;scroll-snap-align:center}
 .gal .cnt{position:absolute;left:12px;bottom:12px;z-index:2;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:600;padding:4px 8px;border-radius:8px}
 .gal .heart{top:12px;right:12px}
 .thumbs{display:flex;gap:6px;overflow-x:auto;padding:8px 14px 0;scrollbar-width:none}
-.thumbs img{flex:none;width:64px;aspect-ratio:4/3;height:48px;object-fit:cover;border-radius:8px;opacity:.55;border:2px solid transparent;background:#1c1c1e}
+.thumbs img{flex:none;width:64px;aspect-ratio:4/3;height:48px;object-fit:cover;border-radius:8px;opacity:.55;border:2px solid transparent;background:#e9edf4}
 .svc-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:0}
 .svc-tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 4px 9px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:5px}
 .svc-tile .ic{width:32px;height:32px;border-radius:50%;background:var(--blue-l);display:grid;place-items:center;flex:none}
@@ -201,7 +194,7 @@ input,select{font:inherit;color:var(--text)}
 </head>
 <body>
 <header class="hdr">
-  <div class="logo"><img src="logo.png?v=1796323285" alt="AUTO-HELP" width="106" height="52"></div>
+  <div class="logo"><img src="logo.png?v=1796324324" alt="AUTO-HELP" width="106" height="52"></div>
   <div class="soc" id="soc"></div>
 </header>
 
@@ -259,24 +252,17 @@ const saveFav = () => { localStorage.setItem("ah_fav", JSON.stringify([...FAV]))
 
 function haptic(t="light"){ try{ tg && tg.HapticFeedback.impactOccurred(t) }catch(e){} }
 function toast(t){ const d=document.createElement("div"); d.className="toast"; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2200); }
-function fitFrame(el, img){
-  const apply = () => {
-    const w = img.naturalWidth, h = img.naturalHeight;
-    if (!w || !h) return;
-    el.classList.toggle("is-43", Math.abs(w / h - 4 / 3) < 0.03);
-  };
-  if (img.complete && img.naturalWidth) apply();
-  else img.addEventListener("load", apply);
-}
 function bindFrames(root){
-  (root || document).querySelectorAll(".ph, .slide-box").forEach(el => {
-    const img = el.querySelector("img.pic");
-    if (img) fitFrame(el, img);
+  (root || document).querySelectorAll("img.pic").forEach(img => {
+    const ok = () => img.classList.add("ld");
+    if (img.complete && img.naturalWidth) ok(); else { img.addEventListener("load", ok, {once:true}); img.addEventListener("error", ok, {once:true}); }
   });
 }
-function photoFrame(src){
+const stripSrc = p => p.replace(/^photos\//, "photos/s/");
+function preloadPhotos(list){ list.forEach(p => { if (p) { const i = new Image(); i.decoding = "async"; i.src = p; } }); }
+function photoFrame(src, first){
   if (!src) return "";
-  return `<img class="bg" src="${src}" alt="" aria-hidden="true" loading="lazy" decoding="async"><img class="pic" src="${src}" alt="" loading="lazy" decoding="async">`;
+  return `<img class="pic" src="${src}" alt="" decoding="async" ${first ? 'fetchpriority="high"' : 'loading="lazy"'}>`;
 }
 const SVC_ICONS = {
   exchange:'<svg viewBox="0 0 24 24"><path d="M4 8h13"/><path d="M14 5l3 3-3 3"/><path d="M20 16H7"/><path d="M10 13l-3 3 3 3"/></svg>',
@@ -370,7 +356,7 @@ function e164(tel){
 function callLandingUrl(tel, name){
   const d = phoneDigits(tel);
   if (!d) return "";
-  const ver = (window.AH_VERSION && window.AH_VERSION !== "1796323285") ? window.AH_VERSION : "";
+  const ver = (window.AH_VERSION && window.AH_VERSION !== "1796324324") ? window.AH_VERSION : "";
   const q = "n=" + encodeURIComponent(d)
     + (name ? "&name=" + encodeURIComponent(name) : "")
     + (ver ? "&v=" + encodeURIComponent(ver) : "");
@@ -481,13 +467,14 @@ function cardRows(c){
 }
 function cardHTML(c){
   const src = c.photos[0] || "";
+  const eager = (cardHTML.n = (cardHTML.n || 0) + 1) <= 4;
   const img = c.thumb
-    ? `<img class="pic" src="${c.thumb}" alt="" width="480" height="360" loading="lazy" decoding="async">`
-    : photoFrame(src);
+    ? `<img class="pic" src="${c.thumb}" alt="" width="480" height="360" decoding="async" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>`
+    : photoFrame(src, eager);
   const rows = cardRows(c);
   const foot = [c.city, shortDate(c.added)].filter(Boolean).join(" · ");
   return `<article class="card" data-id="${c.id}">
-    <div class="ph${c.thumb?" th":""}">${img}${isNewCar(c)?'<span class="badge-new">Новое</span>':""}<span class="cnt">📷 ${Math.max(1,c.photos.length)}</span>
+    <div class="ph">${img}${isNewCar(c)?'<span class="badge-new">Новое</span>':""}<span class="cnt">📷 ${Math.max(1,c.photos.length)}</span>
       <button class="heart ${FAV.has(c.id)?"on":""}" data-fav="${c.id}" aria-label="В избранное">${ICON.heart}</button></div>
     <div class="cb"><div class="t1">${esc(c.title)}</div>
       <div class="prow"><span class="price">${money(c.price,c.currency)}</span></div>
@@ -496,6 +483,9 @@ function cardHTML(c){
       <div class="cfoot">${esc(foot)}</div></div></article>`;
 }
 function bindCards(root){ bindFrames(root);
+  root.querySelectorAll(".card").forEach(el => el.addEventListener("pointerdown", () => {
+    const c = CARS.find(x => x.id === +el.dataset.id); if (c) preloadPhotos(c.photos.slice(0, 2));
+  }, {passive:true}));
   root.querySelectorAll(".card").forEach(el => el.onclick = e => {
     const f = e.target.closest("[data-fav]");
     if (f) { e.stopPropagation(); toggleFav(+f.dataset.fav); return; }
@@ -518,7 +508,7 @@ function renderList(){
   $("#fDot").classList.toggle("hidden", !act);
   const sl = {new:"сначала новые",cheap:"сначала дешёвые",exp:"сначала дорогие",year:"по году выпуска"}[st.sort];
   $("#meta").textContent = `${a.length} авто · ${sl}` + (st.q?` · «${st.q}»`:"");
-  $("#list").innerHTML = a.length ? a.map(cardHTML).join("") :
+  cardHTML.n = 0; $("#list").innerHTML = a.length ? a.map(cardHTML).join("") :
     `<div class="empty">Ничего не найдено.<br><br><button class="pill on" id="reset">Сбросить фильтры</button></div>`;
   const r=$("#reset"); if(r) r.onclick=()=>{Object.assign(st,{make:"Все",q:"",pmin:"",pmax:"",ymin:"",ymax:"",sort:"new"}); renderPills(); renderList();};
   bindCards($("#list"));
@@ -670,15 +660,17 @@ function openDetail(id){
   const c = CARS.find(x=>x.id===id); if(!c) return;
   st.detail = id; haptic();
   const photos = c.photos.length ? c.photos : [""];
+  const rs = (c.ratios || []).map(x => Math.min(1.8, Math.max(1.2, x || 4/3)).toFixed(2));
+  const mode = rs.length ? Object.entries(rs.reduce((m, x) => (m[x] = (m[x] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1] || b[0] - a[0])[0][0] : "1.33";
   const pRustam = phoneByName("Рустам", 0);
   const pDavid = phoneByName("Давид", 1);
   const info = infoText(c);
   const vin = (c.vin || "").trim();
   $("#vDetail").innerHTML = `
-    <div class="gal"><div class="slides" id="sl">${photos.map(p=>`<div class="slide"><div class="slide-box">${photoFrame(p)}</div></div>`).join("")}</div>
+    <div class="gal"><div class="slides" id="sl">${photos.map((p,i)=>`<div class="slide"><div class="slide-box" style="--r:${mode};--rn:${mode};${i===0&&c.thumb?`background-image:url(${c.thumb})`:""}">${photoFrame(p, i===0)}</div></div>`).join("")}</div>
       <span class="cnt" id="gc">📷 1/${photos.length}</span>
       <button class="heart ${FAV.has(c.id)?"on":""}" data-fav="${c.id}">${ICON.heart}</button></div>
-    ${photos.length>1?`<div class="thumbs" id="th">${photos.map((p,i)=>`<img src="${p}" data-i="${i}" class="${i?"":"on"}">`).join("")}</div>`:""}
+    ${photos.length>1?`<div class="thumbs" id="th">${photos.map((p,i)=>`<img src="${stripSrc(p)}" width="64" height="48" loading="lazy" decoding="async" data-i="${i}" class="${i?"":"on"}">`).join("")}</div>`:""}
     <div class="dh"><div class="drow"><div><div class="t1" style="font-size:20px">${esc(c.title)}</div>
       <div class="dprice">${money(c.price,c.currency)}</div></div><button class="share" id="shr" aria-label="Поделиться">${ICON.share}</button></div>
       <div class="ago">${c.added?"Добавлено "+ago(c.added):""}</div></div>
@@ -705,7 +697,8 @@ function openDetail(id){
     <div id="dCalc"></div><div style="height:90px"></div>`;
   bindFrames($("#vDetail"));
   const sl=$("#sl"), gc=$("#gc");
-  sl.onscroll=()=>{ const i=Math.round(sl.scrollLeft/sl.clientWidth); gc.textContent=`📷 ${i+1}/${photos.length}`; document.querySelectorAll("#th img").forEach((t,j)=>t.classList.toggle("on",i===j)); };
+  preloadPhotos(photos.slice(1, 3));
+  sl.onscroll=()=>{ const i=Math.round(sl.scrollLeft/sl.clientWidth); preloadPhotos(photos.slice(i + 1, i + 3).concat(photos.slice(Math.max(0, i - 1), i))); gc.textContent=`📷 ${i+1}/${photos.length}`; document.querySelectorAll("#th img").forEach((t,j)=>t.classList.toggle("on",i===j)); };
   document.querySelectorAll("#th img").forEach(t=>t.onclick=()=>sl.scrollTo({left:sl.clientWidth*+t.dataset.i,behavior:"smooth"}));
   $("#vDetail .heart").onclick=()=>toggleFav(c.id);
   $("#map").onclick=()=>openUrl(CFG.maps_url);
