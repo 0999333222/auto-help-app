@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <title>AUTO-HELP — авто в наличии</title>
 <script>
-window.AH_VERSION = "1797029213";
+window.AH_VERSION = "1797035513";
 (function(){
   if (!window.fetch) return;
   fetch("version.json?t=" + Date.now(), {cache:"no-store"})
@@ -27,7 +27,7 @@ window.AH_VERSION = "1797029213";
 </script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1797029213") format("truetype")}
+@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1797035513") format("truetype")}
 :root{
   --blue:#1a6dff; --blue-d:#0b4fd1; --blue-l:#e8f0ff; --bg:#ffffff; --card:#f4f6fa; --line:#e4e8ef;
   --text:#111827; --muted:#7b8494; --ok:#16a34a; --r:16px;
@@ -128,6 +128,10 @@ input,select{font:inherit;color:var(--text)}
 .thumbs img.on{opacity:1;border-color:var(--blue)}
 .dh{padding:12px 14px 0}
 .drow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.stl{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(0,0,0,.25)}
+.stl-box{display:flex;align-items:center;gap:12px;background:#111827;color:#fff;font-size:15px;font-weight:600;padding:14px 20px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.stl-sp{width:20px;height:20px;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:#22c55e;animation:stlspin .8s linear infinite}
+@keyframes stlspin{to{transform:rotate(360deg)}}
 .share{flex:none;width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}
 .share svg,.ic svg{width:20px;height:20px;stroke:var(--blue);fill:none;stroke-width:1.9}
 .dprice{display:inline-block;font-size:26px;font-weight:800;margin-top:6px;background:#16a34a;color:#fff;border-radius:12px;padding:6px 14px}
@@ -194,7 +198,7 @@ input,select{font:inherit;color:var(--text)}
 </head>
 <body>
 <header class="hdr">
-  <div class="logo"><img src="logo.png?v=1797029213" alt="AUTO-HELP" width="106" height="52"></div>
+  <div class="logo"><img src="logo.png?v=1797035513" alt="AUTO-HELP" width="106" height="52"></div>
   <div class="soc" id="soc"></div>
 </header>
 
@@ -356,7 +360,7 @@ function e164(tel){
 function callLandingUrl(tel, name){
   const d = phoneDigits(tel);
   if (!d) return "";
-  const ver = (window.AH_VERSION && window.AH_VERSION !== "1797029213") ? window.AH_VERSION : "";
+  const ver = (window.AH_VERSION && window.AH_VERSION !== "1797035513") ? window.AH_VERSION : "";
   const q = "n=" + encodeURIComponent(d)
     + (name ? "&name=" + encodeURIComponent(name) : "")
     + (ver ? "&v=" + encodeURIComponent(ver) : "");
@@ -672,7 +676,7 @@ function openDetail(id){
       <button class="heart ${FAV.has(c.id)?"on":""}" data-fav="${c.id}">${ICON.heart}</button></div>
     ${photos.length>1?`<div class="thumbs" id="th">${photos.map((p,i)=>`<img src="${stripSrc(p)}" width="64" height="48" loading="lazy" decoding="async" data-i="${i}" class="${i?"":"on"}">`).join("")}</div>`:""}
     <div class="dh"><div class="drow"><div><div class="t1" style="font-size:20px">${esc(c.title)}</div>
-      <div class="dprice">${money(c.price,c.currency)}</div></div><button class="share" id="shr" aria-label="Поделиться">${ICON.share}</button></div>
+      <div class="dprice">${money(c.price,c.currency)}</div></div><button class="share" id="shr" aria-label="Поделиться в сторис">${ICON.share}</button></div>
       <div class="ago">${c.added?"Добавлено "+ago(c.added):""}</div></div>
     <div class="grid">${specTile("cal","Год",c.year)}${specTile("fuel","Мотор",motorLine(c))}
       ${specTile("gear","Коробка",c.gearbox)}${specTile("road","Пробег",c.mileage)}
@@ -707,28 +711,49 @@ function openDetail(id){
   bindDial($("#call0"), pRustam); bindDial($("#call1"), pDavid);
   const vinBtn = $("#vinBtn");
   if(vinBtn) vinBtn.onclick = () => { if(!vin){ toast("VIN не указан"); return; } copyText(vin, "VIN скопирован"); };
-  $("#shr").onclick=()=>shareCar(c);
+  $("#shr").onclick=()=>shareCar(c); prefetchStory(c.id);
   calcWidget($("#dCalc"), {price: c.price, currency: c.currency, fixedCurrency: true});
   show("vDetail"); window.scrollTo(0,0);
   if (tg) { tg.BackButton.show(); }
 }
 const SHARE_API = "https://173-242-48-163.sslip.io";
 let SHARE_BUSY = false;
+const STORY_PRE = {};
+function prefetchStory(id){
+  if (STORY_PRE[id]) return STORY_PRE[id];
+  const p = fetch(SHARE_API + "/inv/api/story/" + id).then(r => r.json()).then(j => { if (!(j && j.ok && j.url)) throw new Error("story"); return j; });
+  p.catch(() => { delete STORY_PRE[id]; });
+  STORY_PRE[id] = p;
+  return p;
+}
+function storyLoader(on){
+  let el = document.getElementById("stl");
+  if (!on) { if (el) el.remove(); return; }
+  if (el) return;
+  el = document.createElement("div"); el.id = "stl"; el.className = "stl";
+  el.innerHTML = '<div class="stl-box"><div class="stl-sp"></div><span>Готовлю сторис…</span></div>';
+  document.body.appendChild(el);
+}
 async function shareCar(c){
   if (SHARE_BUSY) return; haptic();
-  const deep = `https://t.me/Auto_Help_app?start=car_${c.id}`;
-  const canShare = tg && tg.initData && typeof tg.shareMessage === "function" && (!tg.isVersionAtLeast || tg.isVersionAtLeast("8.0"));
-  if (canShare) {
-    SHARE_BUSY = true;
-    try {
-      const r = await fetch(SHARE_API + "/inv/api/share/prepare", {method:"POST", headers:{"Content-Type":"application/json","X-Init-Data":tg.initData}, body:JSON.stringify({car_id:c.id})});
-      const j = await r.json();
-      if (j && j.ok && j.id) { tg.shareMessage(j.id, ok => { if (ok) toast("✅ Отправлено"); }); return; }
-    } catch (e) {} finally { SHARE_BUSY = false; }
-  }
-  if (tg && typeof tg.openTelegramLink === "function") { tg.openTelegramLink(`https://t.me/Auto_Help_app?start=share_${c.id}`); return; }
-  const text = `${c.title}${c.year?", "+c.year:""} — ${money(c.price,c.currency)}\nAUTO-HELP, ${CFG.address}`;
-  openUrl(`https://t.me/share/url?url=${encodeURIComponent(deep)}&text=${encodeURIComponent(text)}`);
+  SHARE_BUSY = true;
+  const lt = setTimeout(() => storyLoader(true), 150);
+  try {
+    const j = await prefetchStory(c.id);
+    const can = tg && typeof tg.shareToStory === "function" && (!tg.isVersionAtLeast || tg.isVersionAtLeast("7.8"));
+    if (can) {
+      const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      const params = { text: j.text };
+      if (!(u && u.is_premium === false)) params.widget_link = { url: j.link, name: j.name || "Смотреть авто" };
+      try { tg.shareToStory(j.url, params); }
+      catch (e) { try { tg.shareToStory(j.url, { text: j.text }); } catch (e2) { openUrl(j.url); toast("Сторис недоступны. Фото открыто — сохраните и выложите"); } }
+    } else {
+      openUrl(j.url);
+      toast("Сторис выкладываются с телефона в Telegram. Фото открыто — сохраните и выложите");
+    }
+  } catch (e) {
+    toast("Не получилось подготовить сторис, попробуйте ещё раз");
+  } finally { clearTimeout(lt); storyLoader(false); SHARE_BUSY = false; }
 }
 function closeDetail(){ st.detail=null; if(tg) tg.BackButton.hide(); setTab(st.tab); }
 
