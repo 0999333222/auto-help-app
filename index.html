@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <title>AUTO-HELP — авто в наличии</title>
 <script>
-window.AH_VERSION = "1797038911";
+window.AH_VERSION = "1797040271";
 (function(){
   if (!window.fetch) return;
   fetch("version.json?t=" + Date.now(), {cache:"no-store"})
@@ -27,7 +27,7 @@ window.AH_VERSION = "1797038911";
 </script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1797038911") format("truetype")}
+@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1797040271") format("truetype")}
 :root{
   --blue:#1a6dff; --blue-d:#0b4fd1; --blue-l:#e8f0ff; --bg:#ffffff; --card:#f4f6fa; --line:#e4e8ef;
   --text:#111827; --muted:#7b8494; --ok:#16a34a; --r:16px;
@@ -169,6 +169,9 @@ input,select{font:inherit;color:var(--text)}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{flex:1;min-width:52px;padding:10px 0;border-radius:10px;background:var(--card);border:1px solid var(--line);font-weight:700}
 .seg button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips .pill{padding:10px 18px;font-weight:700}
+.sheetacts{position:sticky;bottom:calc(-18px - var(--safe-b));background:#fff;margin:16px -16px calc(-18px - var(--safe-b));padding:12px 16px calc(18px + var(--safe-b));border-top:1px solid var(--line)}
 .res{margin-top:14px;background:var(--blue);color:#fff;border-radius:14px;padding:14px}
 .res .l{opacity:.85;font-size:13px}
 .res .m{font-size:28px;font-weight:800}
@@ -200,7 +203,7 @@ input,select{font:inherit;color:var(--text)}
 </head>
 <body>
 <header class="hdr">
-  <div class="logo"><img src="logo.png?v=1797038911" alt="AUTO-HELP" width="106" height="52"></div>
+  <div class="logo"><img src="logo.png?v=1797040271" alt="AUTO-HELP" width="106" height="52"></div>
   <div class="soc" id="soc"></div>
 </header>
 
@@ -252,7 +255,7 @@ const ICON = {
 };
 
 let CARS = [], CFG = null, NOW = Date.now()/1000, STATIC_MODE = false;
-const st = {make: "Все", sort: "new", q: "", pmin: "", pmax: "", ymin: "", ymax: "", tab: "catalog", detail: null};
+const st = {make: "Все", sort: "new", q: "", pmin: "", pmax: "", ymin: "", ymax: "", fuels: [], gears: [], tab: "catalog", detail: null};
 let FAV = new Set(JSON.parse(localStorage.getItem("ah_fav") || "[]"));
 const saveFav = () => { localStorage.setItem("ah_fav", JSON.stringify([...FAV])); const n=$("#favN"); n.textContent=FAV.size; n.classList.toggle("hidden", !FAV.size); };
 
@@ -362,7 +365,7 @@ function e164(tel){
 function callLandingUrl(tel, name){
   const d = phoneDigits(tel);
   if (!d) return "";
-  const ver = (window.AH_VERSION && window.AH_VERSION !== "1797038911") ? window.AH_VERSION : "";
+  const ver = (window.AH_VERSION && window.AH_VERSION !== "1797040271") ? window.AH_VERSION : "";
   const q = "n=" + encodeURIComponent(d)
     + (name ? "&name=" + encodeURIComponent(name) : "")
     + (ver ? "&v=" + encodeURIComponent(ver) : "");
@@ -418,6 +421,27 @@ async function api(path, body){
 }
 
 /* ---------- catalog ---------- */
+/* fuel / gearbox filter */
+function fuelKinds(c){
+  const t = [c.motor, c.engine, c.fuel].filter(Boolean).join(" ").toLowerCase().replace(/ё/g,"е");
+  const title = String(c.title || "").toLowerCase();
+  const out = [];
+  const diesel = /дизел|diesel/.test(t);
+  const petrol = /бензин|бензие|бенз\b|petrol|gasoline|газ|гбо|lpg/.test(t);
+  const hybrid = /гибрид|hybrid|phev/.test(t);
+  const elecWord = /электр|electric|\bev\b/.test(t) || /electric/.test(title);
+  const pureElec = !diesel && !petrol && !hybrid && (elecWord || /tesla/.test(title) || /квт|kw/.test(t));
+  if (pureElec) out.push("elec");
+  if (diesel) out.push("diesel");
+  if ((petrol || hybrid) && !diesel) out.push("petrol");
+  return out;
+}
+function gearKind(c){
+  const t = String(c.gearbox || "").toLowerCase().replace(/ё/g,"е");
+  if (/механ|мкпп|manual|\bmt\b/.test(t)) return "manual";
+  if (/автомат|робот|вариатор|dsg|\bat\b|\bcvt\b|tiptronic/.test(t)) return "auto";
+  return "";
+}
 function filtered(){
   let a = CARS.slice();
   if (st.make !== "Все") a = a.filter(c => c.make === st.make);
@@ -429,6 +453,8 @@ function filtered(){
   if (pmax!=null) a = a.filter(c => c.price && c.price <= pmax);
   if (ymin!=null) a = a.filter(c => c.year && c.year >= ymin);
   if (ymax!=null) a = a.filter(c => c.year && c.year <= ymax);
+  if (st.fuels.length) a = a.filter(c => { const f = fuelKinds(c); return st.fuels.some(k => f.includes(k)); });
+  if (st.gears.length) a = a.filter(c => st.gears.includes(gearKind(c)));
   const P = c => c.price || Infinity;
   if (st.sort==="cheap") a.sort((x,y)=>P(x)-P(y));
   else if (st.sort==="exp") a.sort((x,y)=>(y.price||0)-(x.price||0));
@@ -510,13 +536,13 @@ function renderPills(){
 }
 function renderList(){
   const a = filtered();
-  const act = st.q||st.pmin||st.pmax||st.ymin||st.ymax||st.sort!=="new";
+  const act = st.q||st.pmin||st.pmax||st.ymin||st.ymax||st.sort!=="new"||st.fuels.length||st.gears.length;
   $("#fDot").classList.toggle("hidden", !act);
   const sl = {new:"сначала новые",cheap:"сначала дешёвые",exp:"сначала дорогие",year:"по году выпуска"}[st.sort];
   $("#meta").textContent = `${a.length} авто · ${sl}` + (st.q?` · «${st.q}»`:"");
   cardHTML.n = 0; $("#list").innerHTML = a.length ? a.map(cardHTML).join("") :
     `<div class="empty">Ничего не найдено.<br><br><button class="pill on" id="reset">Сбросить фильтры</button></div>`;
-  const r=$("#reset"); if(r) r.onclick=()=>{Object.assign(st,{make:"Все",q:"",pmin:"",pmax:"",ymin:"",ymax:"",sort:"new"}); renderPills(); renderList();};
+  const r=$("#reset"); if(r) r.onclick=()=>{Object.assign(st,{make:"Все",q:"",pmin:"",pmax:"",ymin:"",ymax:"",sort:"new",fuels:[],gears:[]}); renderPills(); renderList();};
   bindCards($("#list"));
 }
 function renderFav(){
@@ -538,12 +564,21 @@ function sortSheet(){
   sheet(`<h3>Сортировка</h3>${opts.map(([k,l])=>`<button class="opt ${st.sort===k?"on":""}" data-s="${k}">${l}${st.sort===k?" ✓":""}</button>`).join("")}
     <h3 style="margin-top:16px">Цена, $</h3><div class="rng"><input class="inp" id="pmin" inputmode="numeric" placeholder="от" value="${st.pmin}"><input class="inp" id="pmax" inputmode="numeric" placeholder="до" value="${st.pmax}"></div>
     <h3 style="margin-top:16px">Год выпуска</h3><div class="rng"><input class="inp" id="ymin" inputmode="numeric" placeholder="от" value="${st.ymin}"><input class="inp" id="ymax" inputmode="numeric" placeholder="до" value="${st.ymax}"></div>
-    <div class="two" style="margin-top:16px"><button class="btn o" id="fr">Сбросить</button><button class="btn p" id="fa">Показать</button></div>`, ov=>{
+    <h3 style="margin-top:16px">Мотор</h3><div class="chips" id="fFuel">${[["petrol","Бензин"],["diesel","Дизель"],["elec","Электро"]].map(([k,l])=>`<button class="pill ${st.fuels.includes(k)?"on":""}" data-k="${k}">${l}</button>`).join("")}</div>
+    <h3 style="margin-top:16px">Коробка</h3><div class="chips" id="fGear">${[["manual","Механика"],["auto","Автомат"]].map(([k,l])=>`<button class="pill ${st.gears.includes(k)?"on":""}" data-k="${k}">${l}</button>`).join("")}</div>
+    <div class="two sheetacts"><button class="btn o" id="fr">Сбросить</button><button class="btn p" id="fa">Показать</button></div>`, ov=>{
       let sort = st.sort;
+      const fuels = st.fuels.slice(), gears = st.gears.slice();
+      const bindChips = (sel, arr) => ov.querySelectorAll(sel + " .pill").forEach(b => b.onclick = () => {
+        const k = b.dataset.k, i = arr.indexOf(k);
+        if (i < 0) arr.push(k); else arr.splice(i, 1);
+        b.classList.toggle("on", i < 0); haptic();
+      });
+      bindChips("#fFuel", fuels); bindChips("#fGear", gears);
       ov.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{sort=b.dataset.s; ov.querySelectorAll(".opt").forEach(x=>{x.classList.toggle("on",x===b); x.textContent=x.textContent.replace(" ✓","")+(x===b?" ✓":"");});});
       const num = id => ov.querySelector(id).value.replace(/\D/g,"");
-      ov.querySelector("#fa").onclick=()=>{Object.assign(st,{sort,pmin:num("#pmin"),pmax:num("#pmax"),ymin:num("#ymin"),ymax:num("#ymax")}); closeSheet(); renderList();};
-      ov.querySelector("#fr").onclick=()=>{Object.assign(st,{sort:"new",pmin:"",pmax:"",ymin:"",ymax:""}); closeSheet(); renderList();};
+      ov.querySelector("#fa").onclick=()=>{Object.assign(st,{sort,pmin:num("#pmin"),pmax:num("#pmax"),ymin:num("#ymin"),ymax:num("#ymax"),fuels,gears}); closeSheet(); renderList();};
+      ov.querySelector("#fr").onclick=()=>{Object.assign(st,{sort:"new",pmin:"",pmax:"",ymin:"",ymax:"",fuels:[],gears:[]}); closeSheet(); renderList();};
   });
 }
 function searchSheet(){
