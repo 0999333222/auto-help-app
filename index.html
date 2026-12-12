@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <title>AUTO-HELP — авто в наличии</title>
 <script>
-window.AH_VERSION = "1797088758";
+window.AH_VERSION = "1797089848";
 (function(){
   if (!window.fetch) return;
   fetch("version.json?t=" + Date.now(), {cache:"no-store"})
@@ -27,7 +27,7 @@ window.AH_VERSION = "1797088758";
 </script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1797088758") format("truetype")}
+@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1797089848") format("truetype")}
 :root{
   --blue:#1a6dff; --blue-d:#0b4fd1; --blue-l:#e8f0ff; --bg:#ffffff; --card:#f4f6fa; --line:#e4e8ef;
   --text:#111827; --muted:#7b8494; --ok:#16a34a; --r:16px;
@@ -204,7 +204,7 @@ input,select{font:inherit;color:var(--text)}
 </head>
 <body>
 <header class="hdr">
-  <div class="logo"><img src="logo.png?v=1797088758" alt="AUTO-HELP" width="106" height="52"></div>
+  <div class="logo"><img src="logo.png?v=1797089848" alt="AUTO-HELP" width="106" height="52"></div>
   <div class="soc" id="soc"></div>
 </header>
 
@@ -366,7 +366,7 @@ function e164(tel){
 function callLandingUrl(tel, name){
   const d = phoneDigits(tel);
   if (!d) return "";
-  const ver = (window.AH_VERSION && window.AH_VERSION !== "1797088758") ? window.AH_VERSION : "";
+  const ver = (window.AH_VERSION && window.AH_VERSION !== "1797089848") ? window.AH_VERSION : "";
   const q = "n=" + encodeURIComponent(d)
     + (name ? "&name=" + encodeURIComponent(name) : "")
     + (ver ? "&v=" + encodeURIComponent(ver) : "");
@@ -714,7 +714,7 @@ function openDetail(id){
       <button class="heart ${FAV.has(c.id)?"on":""}" data-fav="${c.id}">${ICON.heart}</button></div>
     ${photos.length>1?`<div class="thumbs" id="th">${photos.map((p,i)=>`<img src="${stripSrc(p)}" width="64" height="48" loading="lazy" decoding="async" data-i="${i}" class="${i?"":"on"}">`).join("")}</div>`:""}
     <div class="dh"><div class="drow"><div><div class="t1" style="font-size:20px">${esc(c.title)}</div>
-      <div class="dprice">${money(c.price,c.currency)}</div></div><div class="shr-row"><button class="share" id="shr" aria-label="Поделиться">${ICON.share}</button><button class="share storybtn" id="sth" aria-label="В сторис"><svg class="appic" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="tgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#37AEE2"/><stop offset="1" stop-color="#1E96C8"/></linearGradient></defs><rect width="24" height="24" rx="5.6" style="fill:url(#tgg);stroke:none"/><path transform="translate(12.2 12.4) scale(.74) translate(-11.5 -11.5)" d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z" style="fill:#fff;stroke:none"/></svg></button><button class="share igbtn" id="igh" aria-label="В Instagram Stories"><svg class="appic" viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="igg" cx=".25" cy="1.05" r="1.25" fx=".25" fy="1.05"><stop offset="0" stop-color="#FED576"/><stop offset=".26" stop-color="#F47133"/><stop offset=".61" stop-color="#BC3081"/><stop offset="1" stop-color="#4C63D2"/></radialGradient></defs><rect width="24" height="24" rx="5.6" style="fill:url(#igg);stroke:none"/><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="4" style="fill:none;stroke:#fff;stroke-width:1.6"/><circle cx="12" cy="12" r="3.2" style="fill:none;stroke:#fff;stroke-width:1.6"/><circle cx="16.1" cy="7.9" r=".95" style="fill:#fff;stroke:none"/></svg></button></div></div>
+      <div class="dprice">${money(c.price,c.currency)}</div></div><div class="shr-row"><button class="share" id="cpl" aria-label="Скопировать ссылку"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none"><path d="M10 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg></button><button class="share" id="shr" aria-label="Поделиться">${ICON.share}</button><button class="share storybtn" id="sth" aria-label="В сторис"><svg class="appic" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="tgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#37AEE2"/><stop offset="1" stop-color="#1E96C8"/></linearGradient></defs><rect width="24" height="24" rx="5.6" style="fill:url(#tgg);stroke:none"/><path transform="translate(12.2 12.4) scale(.74) translate(-11.5 -11.5)" d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z" style="fill:#fff;stroke:none"/></svg></button><button class="share igbtn" id="igh" aria-label="В Instagram Stories"><svg class="appic" viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="igg" cx=".25" cy="1.05" r="1.25" fx=".25" fy="1.05"><stop offset="0" stop-color="#FED576"/><stop offset=".26" stop-color="#F47133"/><stop offset=".61" stop-color="#BC3081"/><stop offset="1" stop-color="#4C63D2"/></radialGradient></defs><rect width="24" height="24" rx="5.6" style="fill:url(#igg);stroke:none"/><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="4" style="fill:none;stroke:#fff;stroke-width:1.6"/><circle cx="12" cy="12" r="3.2" style="fill:none;stroke:#fff;stroke-width:1.6"/><circle cx="16.1" cy="7.9" r=".95" style="fill:#fff;stroke:none"/></svg></button></div></div>
       <div class="ago">${c.added?"Добавлено "+ago(c.added):""}</div></div>
     <div class="grid">${specTile("cal","Год",c.year)}${specTile("fuel","Мотор",motorLine(c))}
       ${specTile("gear","Коробка",c.gearbox)}${specTile("road","Пробег",c.mileage)}
@@ -752,6 +752,7 @@ function openDetail(id){
   $("#shr").onclick=()=>shareCar(c);
   const sth=$("#sth"); if(sth) sth.onclick=()=>shareStory(c);
   const igh=$("#igh"); if(igh) igh.onclick=()=>shareIg(c);
+  const cpl=$("#cpl"); if(cpl){ cpl.onclick=()=>copyCarLink(c); prefetchStory(c.id).then(j=>{ if(j&&j.link) c.__link=j.link; },()=>{}); }
   prefetchStory(c.id); prefetchIgFile(c.id);
   calcWidget($("#dCalc"), {price: c.price, currency: c.currency, fixedCurrency: true});
   show("vDetail"); window.scrollTo(0,0);
@@ -844,6 +845,23 @@ async function shareIg(c){
   } catch (e) { toast("Не получилось подготовить сторис, попробуйте ещё раз"); }
   finally { clearTimeout(lt); storyLoader(false); IG_BUSY = false; }
 }
+/* ---- copy link to this car: server picks startapp (Main Mini App) or start=car_<id> ---- */
+function copyTextSync(text){
+  const ta=document.createElement("textarea"); ta.value=text; ta.setAttribute("readonly","");
+  ta.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0";
+  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,text.length);
+  let ok=false; try{ ok=document.execCommand("copy"); }catch(e){}
+  ta.remove(); return ok;
+}
+function copyCarLink(c){
+  haptic();
+  const link = c.__link || ("https://t.me/Auto_Help_app?start=car_" + c.id);
+  const done = ok => { if (ok) { toast("Ссылка скопирована"); try{ tg && tg.HapticFeedback.notificationOccurred("success"); }catch(e){} }
+                       else toast("Не удалось скопировать: " + link); };
+  if (copyTextSync(link)) { done(true); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(()=>done(true),()=>done(false));
+  else done(false);
+}
 function closeDetail(){ st.detail=null; if(tg) tg.BackButton.hide(); setTab(st.tab); }
 
 /* ---------- contacts ---------- */
@@ -887,6 +905,8 @@ function requestedCarId(){
       if (id) return id;
     }
   } catch (e) {}
+  const hp = (location.hash || "").match(/tgWebAppStartParam=([^&]+)/i);
+  if (hp) { try { const id = parse(decodeURIComponent(hp[1])); if (id) return id; } catch (e) {} }
   const sp = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
   const fromStart = parse(sp);
   if (fromStart) return fromStart;
