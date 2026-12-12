@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <title>AUTO-HELP — авто в наличии</title>
 <script>
-window.AH_VERSION = "1797109293";
+window.AH_VERSION = "1797109481";
 (function(){
   if (!window.fetch) return;
   fetch("version.json?t=" + Date.now(), {cache:"no-store"})
@@ -27,7 +27,7 @@ window.AH_VERSION = "1797109293";
 </script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1797109293") format("truetype")}
+@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1797109481") format("truetype")}
 :root{
   --blue:#1a6dff; --blue-d:#0b4fd1; --blue-l:#e8f0ff; --bg:#ffffff; --card:#f4f6fa; --line:#e4e8ef;
   --text:#111827; --muted:#7b8494; --ok:#16a34a; --r:16px;
@@ -213,8 +213,8 @@ input,select{font:inherit;color:var(--text)}
 .pb .vt{font-size:20px;font-weight:800}
 .pb .kv{font-size:14px;margin:2px 0}
 .pb .op{font-size:13px;border-top:1px dashed var(--line);padding:6px 0}
-.pb .st{font-size:12px;color:var(--muted);margin-bottom:6px}
-.pb .st.ok{color:#14a44d}.pb .st.error{color:#d33}
+.pb .pbs{font-size:12px;color:var(--muted);margin-bottom:6px}
+.pb .pbs.ok{color:#14a44d}.pb .pbs.error{color:#d33}
 .pb .row{border-top:1px solid var(--line);padding:8px 0;font-size:13px}
 .pb .row a{color:var(--blue);font-weight:700;word-break:break-word}
 .pb .lk{display:inline-block;margin:4px 6px 0 0;padding:5px 9px;border-radius:8px;background:#eef3ff;color:var(--blue);font-size:12px;font-weight:700}
@@ -223,7 +223,7 @@ input,select{font:inherit;color:var(--text)}
 </head>
 <body>
 <header class="hdr">
-  <div class="logo"><img src="logo.png?v=1797109293" alt="AUTO-HELP" width="106" height="52"></div>
+  <div class="logo"><img src="logo.png?v=1797109481" alt="AUTO-HELP" width="106" height="52"></div>
   <button class="pbBtn hidden" id="pbBtn">ПРОБИВ</button>
   <div class="soc" id="soc"></div>
 </header>
@@ -387,7 +387,7 @@ function e164(tel){
 function callLandingUrl(tel, name){
   const d = phoneDigits(tel);
   if (!d) return "";
-  const ver = (window.AH_VERSION && window.AH_VERSION !== "1797109293") ? window.AH_VERSION : "";
+  const ver = (window.AH_VERSION && window.AH_VERSION !== "1797109481") ? window.AH_VERSION : "";
   const q = "n=" + encodeURIComponent(d)
     + (name ? "&name=" + encodeURIComponent(name) : "")
     + (ver ? "&v=" + encodeURIComponent(ver) : "");
@@ -966,18 +966,18 @@ async function runProbiv(){
 }
 function renderProbiv(j){
   const vv=j.vehicle||{}, V=j.variants||{};
-  let h = '<div class="card veh"><div class="st">Номер: <b>'+esc(V.spaced||j.plate)+'</b> · '+esc(V.cyr_spaced||"")+'</div>';
+  let h = '<div class="card veh"><div class="pbs">Номер: <b>'+esc(V.spaced||j.plate)+'</b> · '+esc(V.cyr_spaced||"")+'</div>';
   if(vv.found){
     h += '<div class="vt">'+esc(vv.title||"—")+(vv.year?' · '+esc(vv.year):'')+'</div>';
     [["Цвет",vv.color],["Топливо",vv.fuel],["Объём",vv.capacity],["Кузов",vv.body],["Тип",vv.kind],["VIN",vv.vin]].forEach(([k,x])=>{ if(x) h+='<div class="kv"><b>'+k+':</b> '+esc(x)+'</div>'; });
     if(vv.stolen) h+='<div class="kv" style="color:#d33"><b>В розыске!</b></div>';
     h += '<h3 style="margin-top:10px">История регистраций</h3>';
-    (vv.ops||[]).forEach(o=>{ h+='<div class="op"><b>'+esc(o.date||"")+'</b> · '+esc(o.oper||"")+'<br>'+esc([o.brand,o.model,o.year,o.color].filter(Boolean).join(", "))+(o.dep?'<br><span class="st">'+esc(o.dep)+'</span>':'')+' <span class="st">['+esc(o.src||"")+']</span></div>'; });
+    (vv.ops||[]).forEach(o=>{ h+='<div class="op"><b>'+esc(o.date||"")+'</b> · '+esc(o.oper||"")+'<br>'+esc([o.brand,o.model,o.year,o.color].filter(Boolean).join(", "))+(o.dep?'<br><span class="pbs">'+esc(o.dep)+'</span>':'')+' <span class="pbs">['+esc(o.src||"")+']</span></div>'; });
   } else h += '<div class="kv">Регистрационные данные не найдены (МВС 2023–2025, baza-gai).</div>';
   h += '</div>';
   (j.sources||[]).forEach(s=>{
-    h += '<div class="card"><h3>'+esc(s.name)+'</h3><div class="st '+esc(s.status)+'">'+(PB_ST[s.status]||"")+' '+esc(s.message||"")+'</div>';
-    (s.rows||[]).forEach(r=>{ h+='<div class="row">'+pbLink(r.url, r.title||r.url)+(r.date?' <span class="st">· '+esc(r.date)+'</span>':'')+(r.snippet?'<div>'+esc(r.snippet)+'</div>':'')+'</div>'; });
+    h += '<div class="card"><h3>'+esc(s.name)+'</h3><div class="pbs '+esc(s.status)+'">'+(PB_ST[s.status]||"")+' '+esc(s.message||"")+'</div>';
+    (s.rows||[]).forEach(r=>{ h+='<div class="row">'+pbLink(r.url, r.title||r.url)+(r.date?' <span class="pbs">· '+esc(r.date)+'</span>':'')+(r.snippet?'<div>'+esc(r.snippet)+'</div>':'')+'</div>'; });
     if((s.links||[]).length) h += '<div>'+s.links.map(l=>pbLink(l.url, l.title, "lk")).join("")+'</div>';
     h += '</div>';
   });
