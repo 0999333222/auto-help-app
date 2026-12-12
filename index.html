@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <title>AUTO-HELP — авто в наличии</title>
 <script>
-window.AH_VERSION = "1797036543";
+window.AH_VERSION = "1797038857";
 (function(){
   if (!window.fetch) return;
   fetch("version.json?t=" + Date.now(), {cache:"no-store"})
@@ -27,7 +27,7 @@ window.AH_VERSION = "1797036543";
 </script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1797036543") format("truetype")}
+@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1797038857") format("truetype")}
 :root{
   --blue:#1a6dff; --blue-d:#0b4fd1; --blue-l:#e8f0ff; --bg:#ffffff; --card:#f4f6fa; --line:#e4e8ef;
   --text:#111827; --muted:#7b8494; --ok:#16a34a; --r:16px;
@@ -133,8 +133,7 @@ input,select{font:inherit;color:var(--text)}
 .stl-sp{width:20px;height:20px;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:#22c55e;animation:stlspin .8s linear infinite}
 @keyframes stlspin{to{transform:rotate(360deg)}}
 .shr-row{display:flex;gap:8px;align-items:center;flex:none}
-.storybtn{width:auto;display:flex;align-items:center;gap:6px;padding:0 12px;font:inherit;font-size:14px;font-weight:600;color:var(--blue);cursor:pointer}
-.storybtn .se{font-size:17px;line-height:1}
+.storybtn .se{display:block;font-size:19px;line-height:1;text-align:center}
 .share{flex:none;width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}
 .share svg,.ic svg{width:20px;height:20px;stroke:var(--blue);fill:none;stroke-width:1.9}
 .dprice{display:inline-block;font-size:26px;font-weight:800;margin-top:6px;background:#16a34a;color:#fff;border-radius:12px;padding:6px 14px}
@@ -201,7 +200,7 @@ input,select{font:inherit;color:var(--text)}
 </head>
 <body>
 <header class="hdr">
-  <div class="logo"><img src="logo.png?v=1797036543" alt="AUTO-HELP" width="106" height="52"></div>
+  <div class="logo"><img src="logo.png?v=1797038857" alt="AUTO-HELP" width="106" height="52"></div>
   <div class="soc" id="soc"></div>
 </header>
 
@@ -363,7 +362,7 @@ function e164(tel){
 function callLandingUrl(tel, name){
   const d = phoneDigits(tel);
   if (!d) return "";
-  const ver = (window.AH_VERSION && window.AH_VERSION !== "1797036543") ? window.AH_VERSION : "";
+  const ver = (window.AH_VERSION && window.AH_VERSION !== "1797038857") ? window.AH_VERSION : "";
   const q = "n=" + encodeURIComponent(d)
     + (name ? "&name=" + encodeURIComponent(name) : "")
     + (ver ? "&v=" + encodeURIComponent(ver) : "");
@@ -679,7 +678,7 @@ function openDetail(id){
       <button class="heart ${FAV.has(c.id)?"on":""}" data-fav="${c.id}">${ICON.heart}</button></div>
     ${photos.length>1?`<div class="thumbs" id="th">${photos.map((p,i)=>`<img src="${stripSrc(p)}" width="64" height="48" loading="lazy" decoding="async" data-i="${i}" class="${i?"":"on"}">`).join("")}</div>`:""}
     <div class="dh"><div class="drow"><div><div class="t1" style="font-size:20px">${esc(c.title)}</div>
-      <div class="dprice">${money(c.price,c.currency)}</div></div><div class="shr-row"><button class="share" id="shr" aria-label="Поделиться">${ICON.share}</button><button class="share storybtn" id="sth" aria-label="В сторис"><span class="se">📲</span><span>В сторис</span></button></div></div>
+      <div class="dprice">${money(c.price,c.currency)}</div></div><div class="shr-row"><button class="share" id="shr" aria-label="Поделиться">${ICON.share}</button><button class="share storybtn" id="sth" aria-label="В сторис"><span class="se">📲</span></button></div></div>
       <div class="ago">${c.added?"Добавлено "+ago(c.added):""}</div></div>
     <div class="grid">${specTile("cal","Год",c.year)}${specTile("fuel","Мотор",motorLine(c))}
       ${specTile("gear","Коробка",c.gearbox)}${specTile("road","Пробег",c.mileage)}
