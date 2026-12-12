@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <title>AUTO-HELP — авто в наличии</title>
 <script>
-window.AH_VERSION = "1797109481";
+window.AH_VERSION = "1797110090";
 (function(){
   if (!window.fetch) return;
   fetch("version.json?t=" + Date.now(), {cache:"no-store"})
@@ -27,7 +27,7 @@ window.AH_VERSION = "1797109481";
 </script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1797109481") format("truetype")}
+@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1797110090") format("truetype")}
 :root{
   --blue:#1a6dff; --blue-d:#0b4fd1; --blue-l:#e8f0ff; --bg:#ffffff; --card:#f4f6fa; --line:#e4e8ef;
   --text:#111827; --muted:#7b8494; --ok:#16a34a; --r:16px;
@@ -200,31 +200,11 @@ input,select{font:inherit;color:var(--text)}
 .crow:last-child{border-bottom:0}
 .crow b{font-size:16px}
 .mini{padding:8px 14px;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;font-size:14px}
-
-/* probiv (admin only) */
-.pbBtn{margin-left:auto;margin-right:8px;padding:7px 12px;border-radius:10px;background:#111;color:#fff;font-weight:800;font-size:13px;letter-spacing:.5px}
-.pb .in{display:flex;gap:8px;margin:10px 0}
-.pb input{flex:1;font-size:18px;font-weight:700;text-transform:uppercase;padding:12px;border:1.5px solid var(--line);border-radius:12px;letter-spacing:1px}
-.pb .go{padding:0 16px;border-radius:12px;background:var(--blue);color:#fff;font-weight:800}
-.pb .note{font-size:12px;color:var(--muted);margin:6px 0 10px}
-.pb .card{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:#fff}
-.pb .card h3{margin:0 0 6px;font-size:16px}
-.pb .veh{background:#f3f7ff;border-color:#cfe0ff}
-.pb .vt{font-size:20px;font-weight:800}
-.pb .kv{font-size:14px;margin:2px 0}
-.pb .op{font-size:13px;border-top:1px dashed var(--line);padding:6px 0}
-.pb .pbs{font-size:12px;color:var(--muted);margin-bottom:6px}
-.pb .pbs.ok{color:#14a44d}.pb .pbs.error{color:#d33}
-.pb .row{border-top:1px solid var(--line);padding:8px 0;font-size:13px}
-.pb .row a{color:var(--blue);font-weight:700;word-break:break-word}
-.pb .lk{display:inline-block;margin:4px 6px 0 0;padding:5px 9px;border-radius:8px;background:#eef3ff;color:var(--blue);font-size:12px;font-weight:700}
-
 </style>
 </head>
 <body>
 <header class="hdr">
-  <div class="logo"><img src="logo.png?v=1797109481" alt="AUTO-HELP" width="106" height="52"></div>
-  <button class="pbBtn hidden" id="pbBtn">ПРОБИВ</button>
+  <div class="logo"><img src="logo.png?v=1797110090" alt="AUTO-HELP" width="106" height="52"></div>
   <div class="soc" id="soc"></div>
 </header>
 
@@ -240,7 +220,6 @@ input,select{font:inherit;color:var(--text)}
 <main id="vCalc" class="hidden"><div class="page"><div class="h2">Калькулятор лизинга</div><div id="calcHost"></div></div></main>
 <main id="vFav" class="hidden"><div class="page" style="padding-left:0;padding-right:0"><div class="h2" style="padding:0 14px">Избранное</div><div class="list" id="favList"></div></div></main>
 <main id="vContacts" class="hidden"><div class="page" id="contactsHost"></div></main>
-<main id="vProbiv" class="hidden"></main>
 
 <button class="fab" id="fab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Поиск</button>
 
@@ -387,7 +366,7 @@ function e164(tel){
 function callLandingUrl(tel, name){
   const d = phoneDigits(tel);
   if (!d) return "";
-  const ver = (window.AH_VERSION && window.AH_VERSION !== "1797109481") ? window.AH_VERSION : "";
+  const ver = (window.AH_VERSION && window.AH_VERSION !== "1797110090") ? window.AH_VERSION : "";
   const q = "n=" + encodeURIComponent(d)
     + (name ? "&name=" + encodeURIComponent(name) : "")
     + (ver ? "&v=" + encodeURIComponent(ver) : "");
@@ -898,7 +877,7 @@ function socLinks(){ return Object.entries(CFG.socials).map(([k,u])=>`<a href="$
 function bindSoc(root){ root.querySelectorAll("[data-u]").forEach(a=>a.onclick=e=>{e.preventDefault(); openUrl(a.dataset.u);}); }
 
 /* ---------- navigation ---------- */
-function show(id){ ["vCatalog","vDetail","vCalc","vFav","vContacts","vProbiv"].forEach(v=>$("#"+v).classList.toggle("hidden", v!==id)); $("#fab").classList.toggle("hidden", id!=="vCatalog"); }
+function show(id){ ["vCatalog","vDetail","vCalc","vFav","vContacts"].forEach(v=>$("#"+v).classList.toggle("hidden", v!==id)); $("#fab").classList.toggle("hidden", id!=="vCatalog"); }
 function setTab(t){
   st.tab=t; if(st.detail){ st.detail=null; if(tg) tg.BackButton.hide(); }
   document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on", b.dataset.tab===t));
@@ -933,60 +912,6 @@ function requestedCarId(){
   if (fromStart) return fromStart;
   return 0;
 }
-
-/* ---------- ПРОБИВ (admin only; server checks initData too) ---------- */
-const PROBIV_IDS = [228977175];
-function probivAllowed(){ const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; return !!(u && PROBIV_IDS.includes(Number(u.id))); }
-function openProbiv(){
-  if(!probivAllowed()) return;
-  st.detail = "probiv"; show("vProbiv"); if(tg) tg.BackButton.show(); window.scrollTo(0,0);
-  const h=$("#vProbiv");
-  if(!h.dataset.ok){
-    h.innerHTML = '<div class="page pb"><div class="h2">ПРОБИВ по номеру</div>'
-      + '<div class="in"><input id="pbIn" placeholder="КР 4045 ІС" autocomplete="off" autocapitalize="characters"><button class="go" id="pbGo">Найти</button></div>'
-      + '<div class="note">Ищутся только текстовые упоминания номера (названия, описания, объявления, посты). Поиск внутри самих видео невозможен.</div>'
-      + '<div id="pbOut"></div><div style="height:90px"></div></div>';
-    h.dataset.ok=1;
-    $("#pbGo").onclick=runProbiv; $("#pbIn").onkeydown=e=>{ if(e.key==="Enter") runProbiv(); };
-  }
-}
-const PB_ST = {ok:"✅", empty:"⚪️", warn:"⚠️", error:"❌"};
-function pbLink(u, t, cls){ return '<a href="'+esc(u)+'" data-pu="'+esc(u)+'" class="'+(cls||"")+'">'+esc(t)+'</a>'; }
-async function runProbiv(){
-  const v = $("#pbIn").value.trim(); if(!v) return;
-  const out=$("#pbOut"); out.innerHTML='<div class="note">Ищу по всем источникам… (до 30 сек)</div>'; haptic();
-  try{
-    const r = await fetch(SHARE_API + "/inv/api/probiv/search", {method:"POST", headers:{"Content-Type":"application/json","X-Init-Data": tg ? tg.initData : ""}, body:JSON.stringify({plate:v})});
-    const j = await r.json().catch(()=>({}));
-    if(r.status===403){ out.innerHTML='<div class="card">Нет доступа.</div>'; return; }
-    if(!j.ok){ out.innerHTML='<div class="card">'+esc(j.message||"Ошибка")+'</div>'; return; }
-    out.innerHTML = renderProbiv(j);
-    out.querySelectorAll("[data-pu]").forEach(a=>a.onclick=e=>{e.preventDefault(); openUrl(a.dataset.pu);});
-  }catch(e){ out.innerHTML='<div class="card">Не удалось выполнить поиск. Проверьте интернет.</div>'; }
-}
-function renderProbiv(j){
-  const vv=j.vehicle||{}, V=j.variants||{};
-  let h = '<div class="card veh"><div class="pbs">Номер: <b>'+esc(V.spaced||j.plate)+'</b> · '+esc(V.cyr_spaced||"")+'</div>';
-  if(vv.found){
-    h += '<div class="vt">'+esc(vv.title||"—")+(vv.year?' · '+esc(vv.year):'')+'</div>';
-    [["Цвет",vv.color],["Топливо",vv.fuel],["Объём",vv.capacity],["Кузов",vv.body],["Тип",vv.kind],["VIN",vv.vin]].forEach(([k,x])=>{ if(x) h+='<div class="kv"><b>'+k+':</b> '+esc(x)+'</div>'; });
-    if(vv.stolen) h+='<div class="kv" style="color:#d33"><b>В розыске!</b></div>';
-    h += '<h3 style="margin-top:10px">История регистраций</h3>';
-    (vv.ops||[]).forEach(o=>{ h+='<div class="op"><b>'+esc(o.date||"")+'</b> · '+esc(o.oper||"")+'<br>'+esc([o.brand,o.model,o.year,o.color].filter(Boolean).join(", "))+(o.dep?'<br><span class="pbs">'+esc(o.dep)+'</span>':'')+' <span class="pbs">['+esc(o.src||"")+']</span></div>'; });
-  } else h += '<div class="kv">Регистрационные данные не найдены (МВС 2023–2025, baza-gai).</div>';
-  h += '</div>';
-  (j.sources||[]).forEach(s=>{
-    h += '<div class="card"><h3>'+esc(s.name)+'</h3><div class="pbs '+esc(s.status)+'">'+(PB_ST[s.status]||"")+' '+esc(s.message||"")+'</div>';
-    (s.rows||[]).forEach(r=>{ h+='<div class="row">'+pbLink(r.url, r.title||r.url)+(r.date?' <span class="pbs">· '+esc(r.date)+'</span>':'')+(r.snippet?'<div>'+esc(r.snippet)+'</div>':'')+'</div>'; });
-    if((s.links||[]).length) h += '<div>'+s.links.map(l=>pbLink(l.url, l.title, "lk")).join("")+'</div>';
-    h += '</div>';
-  });
-  h += '<div class="note">'+esc(j.note||"")+'</div>';
-  return h;
-}
-function initProbiv(){ if(probivAllowed()){ const b=$("#pbBtn"); b.classList.remove("hidden"); b.onclick=()=>{haptic(); openProbiv();}; } }
-initProbiv();
-
 
 (async function init(){
   if (tg) {
