@@ -218,6 +218,13 @@ textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgb
 #s3 .st-head.bad{background:#fef2f2;border-color:#fecaca}
 #s3 .st-head.bad .big{color:#b91c1c}
 #s3 .next{margin-top:18px}
+/* phase 2: publish captions, dry-run banner, statuses */
+#s2 .net-note{grid-column:2;font-size:11px;line-height:1.2;color:#9ca3af;margin:0 2px;font-weight:500}
+#s3 .st-dry{margin-top:10px;padding:10px 12px;border-radius:14px;background:#fff7ed;border:1.5px dashed #fb923c;color:#9a3412;font-size:13.5px;font-weight:600;text-align:center}
+#s3 .st-badge.ready_dry{background:#e0f2fe;color:#075985}
+#s3 .st-badge.manual,#s3 .st-badge.needs_login,#s3 .st-badge.not_linked{background:#f3f4f6;color:#6b7280}
+#s3 .st-badge.queued,#s3 .st-badge.publishing{background:#fef3c7;color:#92400e}
+#s3 .st-badge{max-width:46%;text-align:center;line-height:1.2}
 </style>
 </head>
 <body>
@@ -322,6 +329,7 @@ textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgb
       <span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="opt-name">Post в группу</span>
     </button>
       </div>
+      <div class="net-note">Stories — ручная публикация</div>
     </div>
 
     <!-- Threads -->
@@ -397,6 +405,7 @@ textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgb
       <span class="ava">Р</span><span class="acc-name">Рустам Лазарев</span>
       <span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
     </button>
+      <div class="net-note">нужен вход · аккаунт не привязан</div>
     </div>
   </div>
   <div class="pub-bar" id="pubBar">
@@ -437,6 +446,7 @@ textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgb
       <div class="sm" id="stSm">Сохраняем сессию репоста.</div>
     </div>
     <div class="st-video">🎬 Видео: <b id="stFile"></b></div>
+    <div class="st-dry hidden" id="stDry">🧪 Тестовый режим: автопубликация выключена. В соцсети ничего не отправлено — статусы показывают только готовность.</div>
     <div id="stList"></div>
     <div class="st-report" id="stReport"></div>
     <button class="btn-green next" id="stDone" type="button">Готово</button>
@@ -557,25 +567,29 @@ textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgb
   function closeConfirm(){ confirmBg.classList.add('hidden'); }
   // Status report: after «Подтвердить» the session is sent to the AUTO-HELP API, which stores it
   // and sends a report ONLY to Rustam's private chat with @Auto_Help_app. Nothing is published to social networks.
-  var REPORT_API = 'https://173-242-48-163.sslip.io/inv/api/reposter/session';
-  var STATUS_LABELS = {published:'Опубликовано', not_published:'Не опубликовано', error:'Ошибка', queued:'В очереди'};
+    var API_BASE = 'https://173-242-48-163.sslip.io/inv/api/reposter';
+  var STATUS_LABELS = {published:'Опубликовано', not_published:'Не опубликовано', error:'Ошибка', queued:'В очереди',
+    publishing:'Публикуется', ready_dry:'Готово (тест)', manual:'Ручная публикация', needs_login:'Нужен вход', not_linked:'Аккаунт не привязан'};
+  var pollTimer = null;
   var NOT_CONNECTED = 'автопубликация в эту соцсеть ещё не подключена';
   var reportBusy = false;
   function renderRows(dests, serverDests){
     var box = document.getElementById('stList'); box.innerHTML = '';
-    dests.forEach(function(d, i){
-      var sd = serverDests && serverDests[i] ? serverDests[i] : null;
+    var list = (serverDests && serverDests.length) ? serverDests : dests;
+    list.forEach(function(d){
+      var sd = (serverDests && serverDests.length) ? d : null;
       var st = sd ? sd.status : (serverDests === null ? 'pending' : 'not_published');
       var row = document.createElement('div'); row.className = 'st-row';
       var left = document.createElement('div'), n = document.createElement('div'), dd = document.createElement('div'), rr = document.createElement('div'), badge = document.createElement('div');
       n.className = 'n'; n.textContent = d.name;
-      dd.className = 'd'; dd.textContent = destText(d);
+      dd.className = 'd'; dd.textContent = destText({accs:d.accs || [], opts:d.opts || []});
       left.appendChild(n); left.appendChild(dd);
       badge.className = 'st-badge' + (st === 'pending' ? '' : ' ' + st);
       if (st === 'pending') { badge.textContent = 'Проверяем…'; }
       else {
         badge.textContent = STATUS_LABELS[st] || st;
-        var reason = sd ? sd.reason : NOT_CONNECTED;
+        var reason = sd ? sd.reason : 'нет связи с сервером';
+        if (st === 'ready_dry') reason = 'тестовый режим, не опубликовано';
         if (st === 'published' && sd && sd.url) reason = sd.url;
         if (reason) { rr.className = 'r'; rr.textContent = reason; left.appendChild(rr); }
       }
@@ -600,51 +614,95 @@ textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgb
     if (code === 'video_and_destinations_required') return 'не выбрано видео или соцсеть';
     return 'ошибка сервера' + (status ? ' (' + status + ')' : '');
   }
+  function uploadFile(f, onProgress){
+    return new Promise(function(resolve){
+      if (!f) { resolve({ok:false, error:'no_file'}); return; }
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', API_BASE + '/upload?name=' + encodeURIComponent(f.name || 'video'));
+      xhr.setRequestHeader('X-Init-Data', (tg && tg.initData) ? tg.initData : '');
+      xhr.setRequestHeader('Content-Type', f.type || 'video/mp4');
+      xhr.timeout = 15 * 60 * 1000;
+      xhr.upload.onprogress = function(e){ if (e.lengthComputable && onProgress) onProgress(Math.round(e.loaded * 100 / e.total)); };
+      xhr.onload = function(){ var j = {}; try { j = JSON.parse(xhr.responseText); } catch(e){} j.http = xhr.status; resolve(j); };
+      xhr.onerror = function(){ resolve({ok:false, error:'network'}); };
+      xhr.ontimeout = function(){ resolve({ok:false, error:'timeout'}); };
+      xhr.send(f);
+    });
+  }
+  function applySession(j, dests){
+    var sess = j.session || {}, sdests = sess.destinations || [];
+    renderRows(dests, sdests);
+    document.getElementById('stDry').classList.toggle('hidden', !sess.dry_run);
+    var pub = sdests.filter(function(d){ return d.status === 'published'; }).length;
+    var pend = sess.pending || 0;
+    if (sess.dry_run) setHead('🧪 Тестовый прогон', 'Опубликовано 0 из ' + sdests.length + ': автопубликация выключена.', false);
+    else if (pend) setHead('⏳ Публикуем…', 'Опубликовано ' + pub + ' из ' + sdests.length + ', ещё в работе: ' + pend + '.', false);
+    else setHead('✓ Репост завершён', 'Опубликовано ' + pub + ' из ' + sdests.length + '.', pub === 0);
+    return pend;
+  }
+  function poll(sid, dests, left){
+    clearTimeout(pollTimer);
+    if (left <= 0) return;
+    pollTimer = setTimeout(function(){
+      fetch(API_BASE + '/session/' + encodeURIComponent(sid), {headers:{'X-Init-Data': (tg && tg.initData) ? tg.initData : ''}})
+        .then(function(r){ return r.json(); })
+        .then(function(j){ if (j && j.ok && applySession(j, dests)) poll(sid, dests, left - 1); })
+        .catch(function(){ poll(sid, dests, left - 1); });
+    }, 5000);
+  }
   function startRepost(){
     if (reportBusy) return;
     reportBusy = true;
     var dests = selectedDests();
     document.getElementById('stFile').textContent = file ? (file.name || 'video') : '';
+    document.getElementById('stDry').classList.add('hidden');
     renderRows(dests, null);
-    setHead('Отправляем отчёт…', 'Сохраняем сессию репоста.', false);
+    setHead('Загружаем видео…', 'Передаём файл на сервер AUTO-HELP.', false);
     setReport('', false);
     closeConfirm();
     s1.classList.add('hidden'); s2.classList.add('hidden'); s3.classList.remove('hidden');
     window.scrollTo(0, 0);
     if (tg && tg.BackButton) { try { tg.BackButton.hide(); } catch(e){} }
-    var body = {
-      init_data: (tg && tg.initData) ? tg.initData : '',
-      video: file ? (file.name || 'video') : '',
-      video_size: file ? (file.size || 0) : 0,
-      description: desc.value.trim(),
-      destinations: dests.map(function(d){ return {id:d.id, name:d.name, accs:d.accs, opts:d.opts}; })
-    };
-    var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    var timer = setTimeout(function(){ if (ctl) ctl.abort(); }, 20000);
-    fetch(REPORT_API, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined})
-      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {status:r.status, j:j}; }); })
+    uploadFile(file, function(pc){ setHead('Загружаем видео… ' + pc + '%', 'Передаём файл на сервер AUTO-HELP.', false); })
+      .then(function(up){
+        var mediaId = (up && up.ok && up.media) ? up.media.media_id : null;
+        if (!mediaId) setReport('⚠ Видео не загрузилось на сервер (' + (up && up.error ? up.error : 'ошибка') + '), публикация невозможна.', true);
+        setHead('Создаём задачи…', 'Сохраняем сессию репоста.', false);
+        var body = {
+          init_data: (tg && tg.initData) ? tg.initData : '',
+          video: file ? (file.name || 'video') : '',
+          video_size: file ? (file.size || 0) : 0,
+          media_id: mediaId,
+          description: desc.value.trim(),
+          destinations: dests.map(function(d){ return {id:d.id, name:d.name, accs:d.accs, opts:d.opts}; })
+        };
+        var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        var timer = setTimeout(function(){ if (ctl) ctl.abort(); }, 30000);
+        return fetch(API_BASE + '/session', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined})
+          .then(function(r){ clearTimeout(timer); return r.json().catch(function(){ return {}; }).then(function(j){ return {status:r.status, j:j, mediaId:mediaId}; }); });
+      })
       .then(function(res){
         var j = res.j || {};
         if (res.status !== 200 || !j.ok || !j.session) {
           renderRows(dests, undefined);
-          setHead('Репост зафиксирован в приложении', 'Ничего не опубликовано: автопубликация в соцсети ещё не подключена.', true);
-          setReport('⚠ Отчёт в Telegram не отправлен: ' + errText(j.error, res.status) + '.', true);
+          setHead('Репост не запущен', 'Ничего не опубликовано.', true);
+          setReport('⚠ ' + errText(j.error, res.status) + '.', true);
           return;
         }
-        var sdests = j.session.destinations || [];
-        renderRows(dests, sdests);
-        var pub = sdests.filter(function(d){ return d.status === 'published'; }).length;
-        setHead('✓ Репост зафиксирован', 'Опубликовано ' + pub + ' из ' + sdests.length + '. Автопубликация в соцсети ещё не подключена.', false);
-        if (j.report_sent) setReport('📨 Отчёт отправлен вам в Telegram (@Auto_Help_app).', false);
-        else setReport('⚠ Сессия сохранена, но отчёт в Telegram не отправлен' + (j.report_error ? ': ' + j.report_error : '') + '.', true);
+        var pend = applySession(j, dests);
+        if (pend) poll(j.session.id, dests, 120);
+        if (res.mediaId) {
+          if (j.report_sent) setReport('📨 Отчёт отправлен вам в Telegram (@Auto_Help_app).', false);
+          else setReport('⚠ Сессия сохранена, но отчёт в Telegram не отправлен' + (j.report_error ? ': ' + j.report_error : '') + '.', true);
+        }
         if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.notificationOccurred('success'); } catch(e){} }
       })
       .catch(function(){
         renderRows(dests, undefined);
-        setHead('Репост зафиксирован в приложении', 'Ничего не опубликовано: автопубликация в соцсети ещё не подключена.', true);
-        setReport('⚠ Отчёт в Telegram не отправлен: нет связи с сервером.', true);
+        setHead('Репост не запущен', 'Ничего не опубликовано: нет связи с сервером.', true);
+        setReport('⚠ Нет связи с сервером AUTO-HELP.', true);
       })
-      .then(function(){ clearTimeout(timer); reportBusy = false; });
+      .then(function(){ reportBusy = false; });
   }
   pubBtn.addEventListener('click', function(){
     if (pubBtn.classList.contains('is-off')) { updatePublish(); return; }
@@ -657,7 +715,7 @@ textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgb
     startRepost();
   });
   document.getElementById('stDone').addEventListener('click', function(){
-    s3.classList.add('hidden'); show(1);
+    clearTimeout(pollTimer); s3.classList.add('hidden'); show(1);
   });
   Array.prototype.forEach.call(document.querySelectorAll('.acc, .opt'), function(el){
     el.addEventListener('click', updatePublish);
