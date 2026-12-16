@@ -209,6 +209,14 @@ textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgb
 #s3 .st-row .n{font-weight:600}
 #s3 .st-row .d{font-size:12.5px;color:var(--muted)}
 #s3 .st-badge{flex:none;padding:4px 10px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:13px;font-weight:600}
+#s3 .st-badge.published{background:#dcfce7;color:#166534}
+#s3 .st-badge.error{background:#fee2e2;color:#991b1b}
+#s3 .st-badge.not_published{background:#f3f4f6;color:#374151}
+#s3 .st-row .r{font-size:12px;color:var(--muted);margin-top:2px}
+#s3 .st-report{margin-top:12px;font-size:13.5px;color:#374151}
+#s3 .st-report.bad{color:#b91c1c;font-weight:600}
+#s3 .st-head.bad{background:#fef2f2;border-color:#fecaca}
+#s3 .st-head.bad .big{color:#b91c1c}
 #s3 .next{margin-top:18px}
 </style>
 </head>
@@ -424,12 +432,13 @@ textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgb
     <div class="spacer"></div>
   </header>
   <div class="wrap">
-    <div class="st-head">
-      <div class="big">✓ Репост запущен, задачи поставлены в очередь</div>
-      <div class="sm">Задачи добавлены в очередь в приложении.</div>
+    <div class="st-head" id="stHead">
+      <div class="big" id="stBig">Отправляем отчёт…</div>
+      <div class="sm" id="stSm">Сохраняем сессию репоста.</div>
     </div>
     <div class="st-video">🎬 Видео: <b id="stFile"></b></div>
     <div id="stList"></div>
+    <div class="st-report" id="stReport"></div>
     <button class="btn-green next" id="stDone" type="button">Готово</button>
   </div>
 </section>
@@ -546,24 +555,96 @@ textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgb
     confirmBg.classList.remove('hidden');
   }
   function closeConfirm(){ confirmBg.classList.add('hidden'); }
-  function startRepost(){
-    var dests = selectedDests();
-    document.getElementById('stFile').textContent = file ? (file.name || 'video') : '';
+  // Status report: after «Подтвердить» the session is sent to the AUTO-HELP API, which stores it
+  // and sends a report ONLY to Rustam's private chat with @Auto_Help_app. Nothing is published to social networks.
+  var REPORT_API = 'https://173-242-48-163.sslip.io/inv/api/reposter/session';
+  var STATUS_LABELS = {published:'Опубликовано', not_published:'Не опубликовано', error:'Ошибка', queued:'В очереди'};
+  var NOT_CONNECTED = 'автопубликация в эту соцсеть ещё не подключена';
+  var reportBusy = false;
+  function renderRows(dests, serverDests){
     var box = document.getElementById('stList'); box.innerHTML = '';
-    dests.forEach(function(d){
+    dests.forEach(function(d, i){
+      var sd = serverDests && serverDests[i] ? serverDests[i] : null;
+      var st = sd ? sd.status : (serverDests === null ? 'pending' : 'not_published');
       var row = document.createElement('div'); row.className = 'st-row';
-      var left = document.createElement('div'), n = document.createElement('div'), dd = document.createElement('div'), badge = document.createElement('div');
+      var left = document.createElement('div'), n = document.createElement('div'), dd = document.createElement('div'), rr = document.createElement('div'), badge = document.createElement('div');
       n.className = 'n'; n.textContent = d.name;
       dd.className = 'd'; dd.textContent = destText(d);
-      badge.className = 'st-badge'; badge.textContent = 'В очереди';
-      left.appendChild(n); left.appendChild(dd); row.appendChild(left); row.appendChild(badge);
+      left.appendChild(n); left.appendChild(dd);
+      badge.className = 'st-badge' + (st === 'pending' ? '' : ' ' + st);
+      if (st === 'pending') { badge.textContent = 'Проверяем…'; }
+      else {
+        badge.textContent = STATUS_LABELS[st] || st;
+        var reason = sd ? sd.reason : NOT_CONNECTED;
+        if (st === 'published' && sd && sd.url) reason = sd.url;
+        if (reason) { rr.className = 'r'; rr.textContent = reason; left.appendChild(rr); }
+      }
+      row.appendChild(left); row.appendChild(badge);
       box.appendChild(row);
     });
+  }
+  function setHead(big, sm, bad){
+    document.getElementById('stBig').textContent = big;
+    document.getElementById('stSm').textContent = sm;
+    document.getElementById('stHead').classList.toggle('bad', !!bad);
+  }
+  function setReport(text, bad){
+    var el = document.getElementById('stReport');
+    el.textContent = text || '';
+    el.classList.toggle('bad', !!bad);
+  }
+  function errText(code, status){
+    if (code === 'no_init_data') return 'нет данных Telegram — откройте REPOSTER из бота @Auto_Help_app';
+    if (code === 'bad_init_data') return 'Telegram не подтвердил вход — переоткройте REPOSTER из бота';
+    if (code === 'forbidden') return 'отчёт доступен только владельцу';
+    if (code === 'video_and_destinations_required') return 'не выбрано видео или соцсеть';
+    return 'ошибка сервера' + (status ? ' (' + status + ')' : '');
+  }
+  function startRepost(){
+    if (reportBusy) return;
+    reportBusy = true;
+    var dests = selectedDests();
+    document.getElementById('stFile').textContent = file ? (file.name || 'video') : '';
+    renderRows(dests, null);
+    setHead('Отправляем отчёт…', 'Сохраняем сессию репоста.', false);
+    setReport('', false);
     closeConfirm();
     s1.classList.add('hidden'); s2.classList.add('hidden'); s3.classList.remove('hidden');
     window.scrollTo(0, 0);
     if (tg && tg.BackButton) { try { tg.BackButton.hide(); } catch(e){} }
-    if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.notificationOccurred('success'); } catch(e){} }
+    var body = {
+      init_data: (tg && tg.initData) ? tg.initData : '',
+      video: file ? (file.name || 'video') : '',
+      video_size: file ? (file.size || 0) : 0,
+      description: desc.value.trim(),
+      destinations: dests.map(function(d){ return {id:d.id, name:d.name, accs:d.accs, opts:d.opts}; })
+    };
+    var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function(){ if (ctl) ctl.abort(); }, 20000);
+    fetch(REPORT_API, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined})
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {status:r.status, j:j}; }); })
+      .then(function(res){
+        var j = res.j || {};
+        if (res.status !== 200 || !j.ok || !j.session) {
+          renderRows(dests, undefined);
+          setHead('Репост зафиксирован в приложении', 'Ничего не опубликовано: автопубликация в соцсети ещё не подключена.', true);
+          setReport('⚠ Отчёт в Telegram не отправлен: ' + errText(j.error, res.status) + '.', true);
+          return;
+        }
+        var sdests = j.session.destinations || [];
+        renderRows(dests, sdests);
+        var pub = sdests.filter(function(d){ return d.status === 'published'; }).length;
+        setHead('✓ Репост зафиксирован', 'Опубликовано ' + pub + ' из ' + sdests.length + '. Автопубликация в соцсети ещё не подключена.', false);
+        if (j.report_sent) setReport('📨 Отчёт отправлен вам в Telegram (@Auto_Help_app).', false);
+        else setReport('⚠ Сессия сохранена, но отчёт в Telegram не отправлен' + (j.report_error ? ': ' + j.report_error : '') + '.', true);
+        if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.notificationOccurred('success'); } catch(e){} }
+      })
+      .catch(function(){
+        renderRows(dests, undefined);
+        setHead('Репост зафиксирован в приложении', 'Ничего не опубликовано: автопубликация в соцсети ещё не подключена.', true);
+        setReport('⚠ Отчёт в Telegram не отправлен: нет связи с сервером.', true);
+      })
+      .then(function(){ clearTimeout(timer); reportBusy = false; });
   }
   pubBtn.addEventListener('click', function(){
     if (pubBtn.classList.contains('is-off')) { updatePublish(); return; }
