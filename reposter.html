@@ -72,6 +72,28 @@ textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgb
 .acc.sel .check{background:var(--ok);border-color:var(--ok)}
 .acc.sel .check svg{opacity:1}
 .sel-info{color:var(--muted);font-size:13px;text-align:center;margin-top:6px}
+
+/* networks */
+.net{margin-top:18px;padding:16px 12px 14px;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 2px 10px rgba(17,40,90,.05)}
+.net + .net{margin-top:16px}
+.net-wrap{display:flex;flex-direction:column;align-items:center}
+.net-btn{width:92px;height:92px;border-radius:26px;display:grid;place-items:center;transition:transform .08s}
+.net-btn:active{transform:scale(.96)}
+.net-btn svg{width:54px;height:54px}
+.ig-btn{background:radial-gradient(circle at 28% 108%, #fed576 0%, #f47133 26%, #bc3081 58%, #4c63d2 100%);box-shadow:0 8px 20px rgba(188,48,129,.30)}
+.tg-btn{background:#fff;border:1px solid var(--line);box-shadow:0 6px 16px rgba(42,171,238,.25)}
+.tg-btn svg{width:80px;height:80px}
+.th-btn{background:#000;box-shadow:0 8px 20px rgba(0,0,0,.22)}
+.th-btn svg{width:52px;height:52px}
+.net-name{margin-top:10px;font-weight:700;font-size:18px}
+.opts{display:flex;gap:10px}
+.opt{flex:1;display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-weight:600;font-size:15px;text-align:left;transition:border-color .15s,background .15s}
+.opt.sel{border-color:var(--ok);background:#f0fdf4}
+.box{width:24px;height:24px;border-radius:7px;border:2px solid #cbd5e1;flex:none;display:grid;place-items:center;background:#fff}
+.box svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.opt.sel .box{background:var(--ok);border-color:var(--ok)}
+.opt.sel .box svg{opacity:1}
+.opt-name{min-width:0}
 </style>
 </head>
 <body>
@@ -124,28 +146,80 @@ textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgb
       <div class="d hidden" id="sumDesc"></div>
     </div>
 
-    <div class="ig-wrap">
-      <button class="ig-btn" id="igBtn" type="button" aria-label="Instagram" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="2.6" y="2.6" width="18.8" height="18.8" rx="5.4"/>
-          <circle cx="12" cy="12" r="4.3"/>
-          <circle cx="17.4" cy="6.6" r="1.15" fill="#fff" stroke="none"/>
-        </svg>
-      </button>
-      <div class="ig-name">Instagram</div>
-      <div class="ig-note">Выберите аккаунты ниже</div>
-    </div>
-
-    <div class="acc-title">Аккаунты</div>
-    <button class="acc" type="button" data-acc="Rustam__Lazarev" aria-pressed="false">
+    <!-- Instagram -->
+    <div class="net" id="net-ig">
+      <div class="net-wrap">
+        <button class="net-btn ig-btn" type="button" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.6" y="2.6" width="18.8" height="18.8" rx="5.4"/>
+            <circle cx="12" cy="12" r="4.3"/>
+            <circle cx="17.4" cy="6.6" r="1.15" fill="#fff" stroke="none"/>
+          </svg>
+        </button>
+        <div class="net-name">Instagram</div>
+      </div>
+      <div class="acc-title">Аккаунты</div>
+    <button class="acc" type="button" data-net="ig" data-acc="Rustam__Lazarev" aria-pressed="false">
       <span class="ava">R</span><span class="acc-name">Rustam__Lazarev</span>
       <span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
     </button>
-    <button class="acc" type="button" data-acc="Auto__help_Dnepr" aria-pressed="false">
+    <button class="acc" type="button" data-net="ig" data-acc="Auto__help_Dnepr" aria-pressed="false">
       <span class="ava">A</span><span class="acc-name">Auto__help_Dnepr</span>
       <span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
     </button>
-    <div class="sel-info" id="selInfo">Аккаунты не выбраны</div>
+      <div class="acc-title">Формат</div>
+      <div class="opts">
+    <button class="opt" type="button" data-net="ig" data-opt="Stories" aria-pressed="false">
+      <span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="opt-name">Stories</span>
+    </button>
+    <button class="opt" type="button" data-net="ig" data-opt="Reels" aria-pressed="false">
+      <span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="opt-name">Reels</span>
+    </button>
+      </div>
+    </div>
+
+    <!-- Telegram -->
+    <div class="net" id="net-tg">
+      <div class="net-wrap">
+        <button class="net-btn tg-btn" type="button" aria-label="Telegram">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="12" fill="#2AABEE"/>
+            <path transform="translate(12.3 12.4) scale(.8) translate(-11.5 -11.5)" fill="#fff" d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/>
+          </svg>
+        </button>
+        <div class="net-name">Telegram</div>
+      </div>
+      <div class="acc-title">Формат</div>
+      <div class="opts">
+    <button class="opt" type="button" data-net="tg" data-opt="Stories" aria-pressed="false">
+      <span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="opt-name">Stories</span>
+    </button>
+    <button class="opt" type="button" data-net="tg" data-opt="Post в группу" aria-pressed="false">
+      <span class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="opt-name">Post в группу</span>
+    </button>
+      </div>
+    </div>
+
+    <!-- Threads -->
+    <div class="net" id="net-th">
+      <div class="net-wrap">
+        <button class="net-btn th-btn" type="button" aria-label="Threads">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="#fff">
+            <path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.262-.801-1.02-.66-1.666-1.702-1.78-2.92-.12-1.294.346-2.524 1.316-3.364.943-.816 2.275-1.305 3.77-1.386 1.36-.074 2.632.146 3.73.64-.045-1.14-.39-2.03-1.03-2.644-.703-.672-1.755-1.013-3.132-1.013-.023 0-.046 0-.069.001-1.11.008-1.958.343-2.596.997l-1.52-1.375c1.03-1.052 2.46-1.577 4.113-1.59H12c2.01 0 3.565.544 4.632 1.616.96.966 1.498 2.327 1.605 4.04.025.39.033.782.024 1.17.56.287 1.05.64 1.46 1.052.86.86 1.347 1.914 1.45 3.13.135 1.57-.353 3.046-1.396 4.185-1.14 1.246-2.87 1.923-5.15 1.982a11.8 11.8 0 0 1-.44.006zm-.96-8.567c-1.09.06-1.89.48-2.26 1.16-.27.49-.33 1.04-.17 1.55.19.61.64 1.08 1.27 1.34.5.21 1.07.29 1.68.25 1.13-.07 1.95-.49 2.47-1.24.55-.8.79-1.86.76-3.16-.01-.5-.04-.99-.1-1.47-.9-.37-1.94-.54-3.05-.48-.2.01-.4.03-.6.05z"/>
+          </svg>
+        </button>
+        <div class="net-name">Threads</div>
+      </div>
+      <div class="acc-title">Аккаунты</div>
+    <button class="acc" type="button" data-net="th" data-acc="Rustam__Lazarev" aria-pressed="false">
+      <span class="ava">R</span><span class="acc-name">Rustam__Lazarev</span>
+      <span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+    </button>
+    <button class="acc" type="button" data-net="th" data-acc="auto__help_dnepr" aria-pressed="false">
+      <span class="ava">A</span><span class="acc-name">auto__help_dnepr</span>
+      <span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+    </button>
+    </div>
   </div>
 </section>
 
@@ -205,29 +279,14 @@ textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgb
   document.getElementById('back').addEventListener('click', goBack);
   if (tg && tg.BackButton) { try { tg.BackButton.onClick(goBack); } catch(e){} }
 
-  // Instagram + accounts: UI only, nothing is sent anywhere.
-  var ig = document.getElementById('igBtn');
-  var accs = Array.prototype.slice.call(document.querySelectorAll('.acc'));
-  function refresh(){
-    var sel = accs.filter(function(a){ return a.classList.contains('sel'); });
-    ig.classList.toggle('on', sel.length > 0);
-    ig.setAttribute('aria-pressed', sel.length > 0 ? 'true' : 'false');
-    document.getElementById('selInfo').textContent = sel.length
-      ? 'Выбрано: ' + sel.map(function(a){ return a.getAttribute('data-acc'); }).join(', ')
-      : 'Аккаунты не выбраны';
-  }
-  accs.forEach(function(a){
-    a.addEventListener('click', function(){
-      var on = !a.classList.contains('sel');
-      a.classList.toggle('sel', on);
-      a.setAttribute('aria-pressed', on ? 'true' : 'false');
+  // Networks, accounts and formats: UI only, nothing is sent anywhere.
+  Array.prototype.forEach.call(document.querySelectorAll('.acc, .opt'), function(el){
+    el.addEventListener('click', function(){
+      var on = !el.classList.contains('sel');
+      el.classList.toggle('sel', on);
+      el.setAttribute('aria-pressed', on ? 'true' : 'false');
       if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.selectionChanged(); } catch(e){} }
-      refresh();
     });
-  });
-  ig.addEventListener('click', function(){
-    var target = document.querySelector('.acc-title');
-    if (target) target.scrollIntoView({behavior:'smooth', block:'center'});
   });
 })();
 </script>
