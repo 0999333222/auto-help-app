@@ -85,6 +85,10 @@ textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgb
 .tg-btn svg{width:80px;height:80px}
 .th-btn{background:#000;box-shadow:0 8px 20px rgba(0,0,0,.22)}
 .th-btn svg{width:52px;height:52px}
+.tt-btn{background:#010101;box-shadow:0 8px 20px rgba(0,0,0,.22)}
+.tt-btn svg{width:54px;height:54px}
+.yt-btn{background:#fff;border:1px solid var(--line);box-shadow:0 6px 16px rgba(255,0,0,.22)}
+.yt-btn svg{width:62px;height:62px}
 .net-name{margin-top:10px;font-weight:700;font-size:18px}
 .opts{display:flex;gap:10px}
 .opt{flex:1;display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-weight:600;font-size:15px;text-align:left;transition:border-color .15s,background .15s}
@@ -94,6 +98,66 @@ textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgb
 .opt.sel .box{background:var(--ok);border-color:var(--ok)}
 .opt.sel .box svg{opacity:1}
 .opt-name{min-width:0}
+
+/* compact screen 2 */
+#s2 .hdr{padding:calc(8px + var(--safe-t)) 14px 8px}
+#s2 .title{font-size:24px}
+#s2 .wrap{padding:10px 12px calc(12px + var(--safe-b))}
+#s2 .summary{padding:7px 11px;font-size:13px;border-radius:12px}
+#s2 .summary .d{margin-top:2px;max-height:40px;font-size:12.5px}
+#s2 .net{margin-top:8px;padding:8px 10px 8px;border-radius:14px}
+#s2 .net + .net{margin-top:7px}
+#s2 .net-btn{width:50px;height:50px;border-radius:14px}
+#s2 .net-btn svg{width:30px;height:30px}
+#s2 .tg-btn svg{width:44px;height:44px}
+#s2 .th-btn svg{width:28px;height:28px}
+#s2 .tt-btn svg{width:30px;height:30px}
+#s2 .yt-btn svg{width:34px;height:34px}
+#s2 .net-name{margin-top:3px;font-size:14px}
+#s2 .acc-title{margin:6px 2px 4px;font-size:12px}
+#s2 .acc{padding:5px 10px;margin-bottom:5px;gap:9px;border-radius:11px}
+#s2 .acc:last-of-type{margin-bottom:0}
+#s2 .ava{width:26px;height:26px;font-size:12px}
+#s2 .acc-name{font-size:14px}
+#s2 .check{width:20px;height:20px}
+#s2 .check svg{width:12px;height:12px}
+#s2 .opts{gap:7px}
+#s2 .opt{min-height:34px;padding:5px 10px;font-size:14px;border-radius:11px;gap:8px}
+#s2 .box{width:19px;height:19px;border-radius:6px}
+#s2 .box svg{width:12px;height:12px}
+
+/* compact screen 2: logo on the left, options on the right */
+#s2 .net{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1fr);column-gap:6px;row-gap:5px;align-items:center;padding:8px 10px 8px 6px}
+#s2 .net-wrap{grid-column:1;grid-row:1 / span 6;align-self:center}
+#s2 .net > :not(.net-wrap){grid-column:2 / span 2}
+#s2 .net > .acc{grid-column:auto}
+#s2 .net-btn{width:46px;height:46px;border-radius:13px}
+#s2 .net-btn svg{width:27px;height:27px}
+#s2 .tg-btn svg{width:40px;height:40px}
+#s2 .th-btn svg{width:26px;height:26px}
+#s2 .tt-btn svg{width:27px;height:27px}
+#s2 .yt-btn svg{width:31px;height:31px}
+#s2 .net-name{margin-top:3px;font-size:12.5px;text-align:center;line-height:1.15}
+#s2 .acc-title{margin:0 2px}
+#s2 .acc{padding:4px 8px;gap:6px}
+#s2 .ava{width:24px;height:24px;font-size:11px}
+#s2 .acc-name{font-size:12.5px;word-break:normal;overflow-wrap:anywhere}
+#s2 .check{width:18px;height:18px}
+#s2 .net:not(:has(.acc-title, .opts)){min-height:70px}
+
+/* readable account names: accounts stacked in one column beside the logo */
+#s2 .net{grid-template-columns:60px minmax(0,1fr);row-gap:4px}
+#s2 .net > :not(.net-wrap){grid-column:2}
+#s2 .net > .acc{grid-column:2}
+#s2 .acc{padding:3px 9px}
+#s2 .acc-name{font-size:13.5px;overflow-wrap:normal;word-break:normal}
+#s2 .net:not(:has(.acc-title, .opts)){min-height:0;padding-top:6px;padding-bottom:6px}
+#s2 .net:not(:has(.acc-title, .opts)) .net-wrap{grid-column:1 / -1;flex-direction:row;justify-content:center;gap:10px}
+#s2 .net:not(:has(.acc-title, .opts)) .net-btn{width:40px;height:40px;border-radius:11px}
+#s2 .net:not(:has(.acc-title, .opts)) .net-name{margin-top:0}
+#s2 .net:not(:has(.acc-title, .opts)) .tt-btn svg{width:24px;height:24px}
+#s2 .net:not(:has(.acc-title, .opts)) .yt-btn svg{width:28px;height:28px}
+#s2 .summary .d{max-height:36px}
 </style>
 </head>
 <body>
@@ -219,6 +283,33 @@ textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgb
       <span class="ava">A</span><span class="acc-name">auto__help_dnepr</span>
       <span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
     </button>
+    </div>
+
+    <!-- TikTok -->
+    <div class="net" id="net-tt">
+      <div class="net-wrap">
+        <button class="net-btn tt-btn" type="button" aria-label="TikTok">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5 2.59 2.59 0 1 1 .77-5.06V9.7a5.67 5.67 0 0 0-.77-.05A5.66 5.66 0 1 0 15.54 15.3V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.28 4.28 0 0 1-3.24-1.48z" fill="#25F4EE" transform="translate(-.55 -.45)"/>
+            <path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5 2.59 2.59 0 1 1 .77-5.06V9.7a5.67 5.67 0 0 0-.77-.05A5.66 5.66 0 1 0 15.54 15.3V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.28 4.28 0 0 1-3.24-1.48z" fill="#FE2C55" transform="translate(.55 .45)"/>
+            <path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5 2.59 2.59 0 1 1 .77-5.06V9.7a5.67 5.67 0 0 0-.77-.05A5.66 5.66 0 1 0 15.54 15.3V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.28 4.28 0 0 1-3.24-1.48z" fill="#fff"/>
+          </svg>
+        </button>
+        <div class="net-name">TikTok</div>
+      </div>
+    </div>
+
+    <!-- YouTube -->
+    <div class="net" id="net-yt">
+      <div class="net-wrap">
+        <button class="net-btn yt-btn" type="button" aria-label="YouTube">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#FF0000" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8z"/>
+            <path fill="#fff" d="M9.6 15.6V8.4L15.8 12z"/>
+          </svg>
+        </button>
+        <div class="net-name">YouTube</div>
+      </div>
     </div>
   </div>
 </section>
