@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<title>REPOSTER — AUTO-HELP</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf") format("truetype")}
+:root{
+  --blue:#1a6dff; --blue-d:#0b4fd1; --blue-l:#e8f0ff; --bg:#ffffff; --card:#f4f6fa; --line:#e4e8ef;
+  --text:#111827; --muted:#7b8494; --ok:#16a34a; --ok-d:#15803d; --r:16px;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.hidden{display:none!important}
+.hdr{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,var(--blue),var(--blue-d));color:#fff;
+  display:flex;align-items:center;gap:10px;padding:calc(12px + var(--safe-t)) 14px 12px;box-shadow:0 2px 10px rgba(11,79,209,.25)}
+.hdr .back{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
+.hdr .back svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.brand{flex:1;min-width:0;text-align:center}
+.title{font-family:"Exo 2",-apple-system,"Segoe UI",sans-serif;font-style:italic;font-weight:800;font-size:28px;letter-spacing:1.5px;line-height:1.1}
+.sub{font-size:12px;opacity:.85;margin-top:2px;letter-spacing:.4px}
+.hdr .spacer{width:36px;flex:none}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px calc(24px + var(--safe-b))}
+.lbl{display:block;font-weight:600;font-size:14px;margin:0 2px 8px;color:#1f2937}
+.btn-green{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border-radius:var(--r);
+  background:var(--ok);color:#fff;font-weight:700;font-size:17px;box-shadow:0 4px 12px rgba(22,163,74,.28);transition:transform .08s,background .15s}
+.btn-green:active{transform:scale(.98);background:var(--ok-d)}
+.btn-green svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.file-card{margin-top:12px;display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.file-card video{width:84px;height:84px;object-fit:cover;border-radius:12px;background:#000;flex:none}
+.file-meta{min-width:0;flex:1}
+.file-name{font-weight:600;word-break:break-all;font-size:14px}
+.file-size{color:var(--muted);font-size:13px;margin-top:2px}
+.file-ok{display:inline-flex;align-items:center;gap:4px;color:var(--ok);font-size:13px;font-weight:600;margin-top:4px}
+.rm{flex:none;width:32px;height:32px;border-radius:50%;background:#fff;border:1px solid var(--line);color:var(--muted);font-size:18px;line-height:1}
+.field{margin-top:20px}
+textarea{display:block;width:100%;min-height:150px;resize:vertical;padding:13px 14px;border:1.5px solid var(--line);border-radius:var(--r);
+  background:var(--card);font:inherit;font-size:16px;outline:none}
+textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(26,109,255,.12)}
+.counter{text-align:right;color:var(--muted);font-size:12px;margin:6px 4px 0}
+.next{margin-top:22px}
+.hint{color:#b91c1c;font-size:13px;text-align:center;margin-top:10px}
+
+/* screen 2 */
+.summary{padding:12px 14px;border-radius:var(--r);background:var(--blue-l);border:1px solid #d6e4ff;font-size:14px}
+.summary b{color:var(--blue-d)}
+.summary .d{margin-top:6px;color:#374151;white-space:pre-wrap;word-break:break-word;max-height:88px;overflow:auto}
+.ig-wrap{display:flex;flex-direction:column;align-items:center;margin:26px 0 6px}
+.ig-btn{width:112px;height:112px;border-radius:30px;display:grid;place-items:center;
+  background:radial-gradient(circle at 28% 108%, #fed576 0%, #f47133 26%, #bc3081 58%, #4c63d2 100%);
+  box-shadow:0 10px 24px rgba(188,48,129,.32);transition:transform .08s}
+.ig-btn:active{transform:scale(.96)}
+.ig-btn svg{width:62px;height:62px}
+.ig-btn.on{outline:4px solid rgba(26,109,255,.35);outline-offset:3px}
+.ig-name{margin-top:12px;font-weight:700;font-size:18px}
+.ig-note{color:var(--muted);font-size:13px;margin-top:3px;text-align:center}
+.acc-title{font-weight:600;font-size:14px;margin:26px 2px 10px}
+.acc{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:var(--r);
+  background:#fff;margin-bottom:10px;text-align:left;transition:border-color .15s,background .15s}
+.acc.sel{border-color:var(--ok);background:#f0fdf4}
+.ava{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:16px;
+  background:linear-gradient(135deg,var(--blue),var(--blue-d))}
+.acc-name{flex:1;min-width:0;font-weight:600;font-size:16px;word-break:break-all}
+.check{width:26px;height:26px;border-radius:50%;border:2px solid #cbd5e1;flex:none;display:grid;place-items:center;background:#fff}
+.check svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.acc.sel .check{background:var(--ok);border-color:var(--ok)}
+.acc.sel .check svg{opacity:1}
+.sel-info{color:var(--muted);font-size:13px;text-align:center;margin-top:6px}
+</style>
+</head>
+<body>
+
+<!-- ===== Экран 1 ===== -->
+<section id="s1">
+  <header class="hdr">
+    <div class="spacer"></div>
+    <div class="brand"><div class="title">REPOSTER</div><div class="sub">AUTO-HELP</div></div>
+    <div class="spacer"></div>
+  </header>
+  <div class="wrap">
+    <input type="file" id="file" accept="video/*" class="hidden">
+    <button class="btn-green" id="upload" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+      Загрузка видео
+    </button>
+    <div class="file-card hidden" id="fileCard">
+      <video id="preview" muted playsinline preload="metadata"></video>
+      <div class="file-meta">
+        <div class="file-name" id="fileName"></div>
+        <div class="file-size" id="fileSize"></div>
+        <div class="file-ok">✓ Видео выбрано</div>
+      </div>
+      <button class="rm" id="rmFile" type="button" aria-label="Убрать видео">×</button>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="desc">Описание</label>
+      <textarea id="desc" placeholder="Введите описание к видео…" maxlength="2200"></textarea>
+      <div class="counter"><span id="cnt">0</span>/2200</div>
+    </div>
+
+    <button class="btn-green next" id="next" type="button">Далее</button>
+  </div>
+</section>
+
+<!-- ===== Экран 2 ===== -->
+<section id="s2" class="hidden">
+  <header class="hdr">
+    <button class="back" id="back" type="button" aria-label="Назад">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="brand"><div class="title">REPOSTER</div><div class="sub">Куда опубликовать</div></div>
+    <div class="spacer"></div>
+  </header>
+  <div class="wrap">
+    <div class="summary">
+      <div>🎬 <b id="sumFile">Видео не выбрано</b></div>
+      <div class="d hidden" id="sumDesc"></div>
+    </div>
+
+    <div class="ig-wrap">
+      <button class="ig-btn" id="igBtn" type="button" aria-label="Instagram" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2.6" y="2.6" width="18.8" height="18.8" rx="5.4"/>
+          <circle cx="12" cy="12" r="4.3"/>
+          <circle cx="17.4" cy="6.6" r="1.15" fill="#fff" stroke="none"/>
+        </svg>
+      </button>
+      <div class="ig-name">Instagram</div>
+      <div class="ig-note">Выберите аккаунты ниже</div>
+    </div>
+
+    <div class="acc-title">Аккаунты</div>
+    <button class="acc" type="button" data-acc="Rustam__Lazarev" aria-pressed="false">
+      <span class="ava">R</span><span class="acc-name">Rustam__Lazarev</span>
+      <span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+    </button>
+    <button class="acc" type="button" data-acc="Auto__help_Dnepr" aria-pressed="false">
+      <span class="ava">A</span><span class="acc-name">Auto__help_Dnepr</span>
+      <span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+    </button>
+    <div class="sel-info" id="selInfo">Аккаунты не выбраны</div>
+  </div>
+</section>
+
+<script>
+(function(){
+  var tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor('#1a6dff'); } catch(e){} }
+
+  var s1 = document.getElementById('s1'), s2 = document.getElementById('s2');
+  var fileInput = document.getElementById('file');
+  var file = null, objUrl = null;
+
+  function fmtSize(n){
+    if (n < 1024*1024) return (n/1024).toFixed(0) + ' КБ';
+    return (n/1024/1024).toFixed(1) + ' МБ';
+  }
+  function clearFile(){
+    file = null;
+    if (objUrl) { URL.revokeObjectURL(objUrl); objUrl = null; }
+    document.getElementById('preview').removeAttribute('src');
+    document.getElementById('fileCard').classList.add('hidden');
+    fileInput.value = '';
+  }
+  document.getElementById('upload').addEventListener('click', function(){ fileInput.click(); });
+  document.getElementById('rmFile').addEventListener('click', clearFile);
+  fileInput.addEventListener('change', function(){
+    var f = fileInput.files && fileInput.files[0];
+    if (!f) return;
+    if (objUrl) URL.revokeObjectURL(objUrl);
+    file = f;
+    objUrl = URL.createObjectURL(f);
+    var v = document.getElementById('preview');
+    v.src = objUrl;
+    document.getElementById('fileName').textContent = f.name || 'video';
+    document.getElementById('fileSize').textContent = fmtSize(f.size || 0);
+    document.getElementById('fileCard').classList.remove('hidden');
+  });
+
+  var desc = document.getElementById('desc');
+  desc.addEventListener('input', function(){ document.getElementById('cnt').textContent = desc.value.length; });
+
+  function show(n){
+    s1.classList.toggle('hidden', n !== 1);
+    s2.classList.toggle('hidden', n !== 2);
+    window.scrollTo(0, 0);
+    if (tg && tg.BackButton) { try { n === 2 ? tg.BackButton.show() : tg.BackButton.hide(); } catch(e){} }
+  }
+  function goBack(){ show(1); }
+
+  document.getElementById('next').addEventListener('click', function(){
+    document.getElementById('sumFile').textContent = file ? (file.name || 'video') : 'Видео не выбрано';
+    var d = desc.value.trim(), sd = document.getElementById('sumDesc');
+    sd.textContent = d;
+    sd.classList.toggle('hidden', !d);
+    show(2);
+  });
+  document.getElementById('back').addEventListener('click', goBack);
+  if (tg && tg.BackButton) { try { tg.BackButton.onClick(goBack); } catch(e){} }
+
+  // Instagram + accounts: UI only, nothing is sent anywhere.
+  var ig = document.getElementById('igBtn');
+  var accs = Array.prototype.slice.call(document.querySelectorAll('.acc'));
+  function refresh(){
+    var sel = accs.filter(function(a){ return a.classList.contains('sel'); });
+    ig.classList.toggle('on', sel.length > 0);
+    ig.setAttribute('aria-pressed', sel.length > 0 ? 'true' : 'false');
+    document.getElementById('selInfo').textContent = sel.length
+      ? 'Выбрано: ' + sel.map(function(a){ return a.getAttribute('data-acc'); }).join(', ')
+      : 'Аккаунты не выбраны';
+  }
+  accs.forEach(function(a){
+    a.addEventListener('click', function(){
+      var on = !a.classList.contains('sel');
+      a.classList.toggle('sel', on);
+      a.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.selectionChanged(); } catch(e){} }
+      refresh();
+    });
+  });
+  ig.addEventListener('click', function(){
+    var target = document.querySelector('.acc-title');
+    if (target) target.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+})();
+</script>
+</body>
+</html>
