@@ -166,6 +166,50 @@ textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgb
 #s2 .acc.unbound .acc-name{color:var(--muted);font-weight:500}
 /* six networks fit 390x844 without scrolling */
 #s2 .wrap{padding-bottom:calc(6px + var(--safe-b))}
+
+/* publish button, confirm sheet, status screen */
+#s2{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+#s2 .wrap{flex:1}
+.pub-bar{position:sticky;bottom:0;z-index:15;background:rgba(255,255,255,.96);border-top:1px solid var(--line);
+  padding:8px 12px calc(8px + var(--safe-b));box-shadow:0 -4px 14px rgba(17,40,90,.08)}
+.pub-bar .inner{max-width:520px;margin:0 auto}
+.pub-bar .btn-green{min-height:52px;font-size:18px}
+.btn-green.is-off{background:#cbd5e1;color:#6b7280;box-shadow:none;cursor:not-allowed}
+.btn-green.is-off svg{stroke:#6b7280}
+.btn-green.is-off:active{transform:none;background:#cbd5e1}
+.pub-hint{text-align:center;font-size:12.5px;color:#b45309;margin-top:5px;min-height:16px}
+.pub-hint.ready{color:var(--ok)}
+/* fit six networks + bottom publish bar on 390x844 */
+#s2 .wrap{padding-top:5px;padding-bottom:5px}
+#s2 .net{padding-top:4px;padding-bottom:4px}
+#s2 .net + .net{margin-top:4px}
+#s2 .acc{padding-top:2px;padding-bottom:2px}
+#s2 .opt{min-height:30px;padding-top:3px;padding-bottom:3px}
+.pub-bar{padding-top:6px;padding-bottom:calc(6px + var(--safe-b))}
+.pub-bar .btn-green{min-height:50px}
+.pub-hint{margin-top:3px}
+.sheet-bg{position:fixed;inset:0;z-index:50;background:rgba(17,24,39,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:520px;background:#fff;border-radius:22px 22px 0 0;padding:18px 16px calc(16px + var(--safe-b));
+  box-shadow:0 -8px 30px rgba(0,0,0,.2);max-height:88vh;overflow:auto}
+.sheet h3{margin:0 0 10px;font-size:19px;text-align:center}
+.sheet .cf-video{padding:9px 12px;border-radius:12px;background:var(--blue-l);font-size:14px;word-break:break-all}
+.sheet .cf-lbl{font-weight:600;font-size:13px;color:var(--muted);margin:12px 2px 6px}
+.cf-list{list-style:none;margin:0;padding:0}
+.cf-list li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:12px;margin-bottom:6px;font-size:14px}
+.cf-list li b{flex:none}
+.cf-list li span{color:#374151;min-width:0;word-break:break-word}
+.cf-actions{display:flex;gap:10px;margin-top:14px}
+.cf-actions button{flex:1;min-height:52px;border-radius:var(--r);font-weight:700;font-size:16px}
+.btn-cancel{background:var(--card);border:1.5px solid var(--line)!important;color:#374151}
+#s3 .st-head{padding:14px;border-radius:var(--r);background:#f0fdf4;border:1px solid #bbf7d0;text-align:center}
+#s3 .st-head .big{font-size:18px;font-weight:700;color:var(--ok-d)}
+#s3 .st-head .sm{margin-top:4px;font-size:13px;color:#374151}
+#s3 .st-video{margin-top:12px;font-size:14px;word-break:break-all}
+#s3 .st-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;margin-top:8px;background:#fff}
+#s3 .st-row .n{font-weight:600}
+#s3 .st-row .d{font-size:12.5px;color:var(--muted)}
+#s3 .st-badge{flex:none;padding:4px 10px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:13px;font-weight:600}
+#s3 .next{margin-top:18px}
 </style>
 </head>
 <body>
@@ -341,11 +385,52 @@ textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgb
         <div class="net-name">Facebook</div>
       </div>
       <div class="acc-title">Аккаунт</div>
-    <button class="acc unbound" type="button" data-net="fb" data-acc="" aria-pressed="false">
-      <span class="ava">?</span><span class="acc-name">Аккаунт не привязан</span>
+    <button class="acc" type="button" data-net="fb" data-acc="Рустам Лазарев" data-profile="https://www.facebook.com/profile.php?id=100041295678535" aria-pressed="false">
+      <span class="ava">Р</span><span class="acc-name">Рустам Лазарев</span>
       <span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
     </button>
     </div>
+  </div>
+  <div class="pub-bar" id="pubBar">
+    <div class="inner">
+      <button class="btn-green is-off" id="publish" type="button" aria-disabled="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        Опубликовать
+      </button>
+      <div class="pub-hint" id="pubHint"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Подтверждение ===== -->
+<div class="sheet-bg hidden" id="confirmBg" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
+  <div class="sheet">
+    <h3 id="cfTitle">Подтвердите публикацию</h3>
+    <div class="cf-video">🎬 <b id="cfFile"></b></div>
+    <div class="cf-lbl">Куда опубликовать</div>
+    <ul class="cf-list" id="cfList"></ul>
+    <div class="cf-actions">
+      <button class="btn-cancel" id="cfCancel" type="button">Отмена</button>
+      <button class="btn-green" id="cfOk" type="button">Подтвердить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Статус ===== -->
+<section id="s3" class="hidden">
+  <header class="hdr">
+    <div class="spacer"></div>
+    <div class="brand"><div class="title">REPOSTER</div><div class="sub">Статус репоста</div></div>
+    <div class="spacer"></div>
+  </header>
+  <div class="wrap">
+    <div class="st-head">
+      <div class="big">✓ Репост запущен, задачи поставлены в очередь</div>
+      <div class="sm">Задачи добавлены в очередь в приложении.</div>
+    </div>
+    <div class="st-video">🎬 Видео: <b id="stFile"></b></div>
+    <div id="stList"></div>
+    <button class="btn-green next" id="stDone" type="button">Готово</button>
   </div>
 </section>
 
@@ -414,6 +499,92 @@ textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgb
       if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.selectionChanged(); } catch(e){} }
     });
   });
+  // Publish button: UI only. Nothing is sent to any social network or to anyone.
+  var s3 = document.getElementById('s3');
+  var pubBtn = document.getElementById('publish'), pubHint = document.getElementById('pubHint');
+  var confirmBg = document.getElementById('confirmBg');
+  var NET_NAMES = {ig:'Instagram', tg:'Telegram', th:'Threads', tt:'TikTok', yt:'YouTube', fb:'Facebook'};
+  function selectedDests(){
+    var out = [];
+    Array.prototype.forEach.call(document.querySelectorAll('#s2 .net'), function(net){
+      var id = net.id.replace('net-', '');
+      var accs = [], opts = [];
+      Array.prototype.forEach.call(net.querySelectorAll('.acc.sel'), function(a){
+        accs.push(a.classList.contains('unbound') ? 'аккаунт не привязан' : (a.dataset.acc || ''));
+      });
+      Array.prototype.forEach.call(net.querySelectorAll('.opt.sel'), function(o){ opts.push(o.dataset.opt || ''); });
+      if (accs.length || opts.length) out.push({id:id, name:NET_NAMES[id] || id, accs:accs, opts:opts});
+    });
+    return out;
+  }
+  function destText(d){
+    var parts = [];
+    if (d.accs.length) parts.push(d.accs.join(', '));
+    if (d.opts.length) parts.push(d.opts.join(', '));
+    return parts.join(' · ');
+  }
+  function updatePublish(){
+    var dests = selectedDests(), why = '';
+    if (!file && !dests.length) why = 'Сначала выберите видео и отметьте хотя бы одну соцсеть';
+    else if (!file) why = 'Сначала выберите видео на первом экране';
+    else if (!dests.length) why = 'Отметьте хотя бы одну соцсеть';
+    var off = !!why;
+    pubBtn.classList.toggle('is-off', off);
+    pubBtn.setAttribute('aria-disabled', off ? 'true' : 'false');
+    pubHint.textContent = off ? why : ('Выбрано соцсетей: ' + dests.length);
+    pubHint.classList.toggle('ready', !off);
+  }
+  function openConfirm(){
+    var dests = selectedDests();
+    document.getElementById('cfFile').textContent = file ? (file.name || 'video') : '';
+    var ul = document.getElementById('cfList'); ul.innerHTML = '';
+    dests.forEach(function(d){
+      var li = document.createElement('li'), b = document.createElement('b'), sp = document.createElement('span');
+      b.textContent = d.name; sp.textContent = destText(d);
+      li.appendChild(b); li.appendChild(sp); ul.appendChild(li);
+    });
+    confirmBg.classList.remove('hidden');
+  }
+  function closeConfirm(){ confirmBg.classList.add('hidden'); }
+  function startRepost(){
+    var dests = selectedDests();
+    document.getElementById('stFile').textContent = file ? (file.name || 'video') : '';
+    var box = document.getElementById('stList'); box.innerHTML = '';
+    dests.forEach(function(d){
+      var row = document.createElement('div'); row.className = 'st-row';
+      var left = document.createElement('div'), n = document.createElement('div'), dd = document.createElement('div'), badge = document.createElement('div');
+      n.className = 'n'; n.textContent = d.name;
+      dd.className = 'd'; dd.textContent = destText(d);
+      badge.className = 'st-badge'; badge.textContent = 'В очереди';
+      left.appendChild(n); left.appendChild(dd); row.appendChild(left); row.appendChild(badge);
+      box.appendChild(row);
+    });
+    closeConfirm();
+    s1.classList.add('hidden'); s2.classList.add('hidden'); s3.classList.remove('hidden');
+    window.scrollTo(0, 0);
+    if (tg && tg.BackButton) { try { tg.BackButton.hide(); } catch(e){} }
+    if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.notificationOccurred('success'); } catch(e){} }
+  }
+  pubBtn.addEventListener('click', function(){
+    if (pubBtn.classList.contains('is-off')) { updatePublish(); return; }
+    openConfirm();
+  });
+  document.getElementById('cfCancel').addEventListener('click', closeConfirm);
+  confirmBg.addEventListener('click', function(e){ if (e.target === confirmBg) closeConfirm(); });
+  document.getElementById('cfOk').addEventListener('click', function(){
+    if (!file || !selectedDests().length) { closeConfirm(); updatePublish(); return; }
+    startRepost();
+  });
+  document.getElementById('stDone').addEventListener('click', function(){
+    s3.classList.add('hidden'); show(1);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.acc, .opt'), function(el){
+    el.addEventListener('click', updatePublish);
+  });
+  document.getElementById('next').addEventListener('click', updatePublish);
+  document.getElementById('rmFile').addEventListener('click', updatePublish);
+  fileInput.addEventListener('change', updatePublish);
+  updatePublish();
 })();
 </script>
 </body>
