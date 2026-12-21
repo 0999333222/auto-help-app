@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <title>AUTO-HELP — авто в наличии</title>
 <script>
-window.AH_VERSION = "1797877231";
+window.AH_VERSION = "1797877900";
 (function(){
   if (!window.fetch) return;
   fetch("version.json?t=" + Date.now(), {cache:"no-store"})
@@ -27,7 +27,7 @@ window.AH_VERSION = "1797877231";
 </script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1797877231") format("truetype")}
+@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1797877900") format("truetype")}
 :root{
   --blue:#1a6dff; --blue-d:#0b4fd1; --blue-l:#e8f0ff; --bg:#ffffff; --card:#f4f6fa; --line:#e4e8ef;
   --text:#111827; --muted:#7b8494; --ok:#16a34a; --r:16px;
@@ -204,7 +204,7 @@ input,select{font:inherit;color:var(--text)}
 </head>
 <body>
 <header class="hdr">
-  <div class="logo"><img src="logo.png?v=1797877231" alt="AUTO-HELP" width="106" height="52"></div>
+  <div class="logo"><img src="logo.png?v=1797877900" alt="AUTO-HELP" width="106" height="52"></div>
   <div class="soc" id="soc"></div>
 </header>
 
@@ -366,7 +366,7 @@ function e164(tel){
 function callLandingUrl(tel, name){
   const d = phoneDigits(tel);
   if (!d) return "";
-  const ver = (window.AH_VERSION && window.AH_VERSION !== "1797877231") ? window.AH_VERSION : "";
+  const ver = (window.AH_VERSION && window.AH_VERSION !== "1797877900") ? window.AH_VERSION : "";
   const q = "n=" + encodeURIComponent(d)
     + (name ? "&name=" + encodeURIComponent(name) : "")
     + (ver ? "&v=" + encodeURIComponent(ver) : "");
@@ -776,16 +776,22 @@ function storyLoader(on){
   el.innerHTML = '<div class="stl-box"><div class="stl-sp"></div><span>Готовлю сторис…</span></div>';
   document.body.appendChild(el);
 }
+function shareStartParam(){
+  let sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
+  if (!sp) { const hp = (location.hash || "").match(/tgWebAppStartParam=([^&]+)/i); if (hp) { try { sp = decodeURIComponent(hp[1]); } catch (e) { sp = hp[1]; } } }
+  if (!sp) { try { sp = new URLSearchParams(location.search).get("tgWebAppStartParam") || ""; } catch (e) {} }
+  return String(sp || "");
+}
 async function shareCar(c){
   if (SHARE_BUSY) return; haptic();
   const ver = v => !tg.isVersionAtLeast || tg.isVersionAtLeast(v);
-  // No prepared message possible (e.g. mini app opened from the keyboard button: no initData, or old client):
-  // open Telegram's chat chooser in inline mode; the chosen chat gets the bot's car card (photo + buttons).
-  const pickInline = () => {
-    if (tg && typeof tg.switchInlineQuery === "function" && ver("6.7")) {
-      try { tg.switchInlineQuery("car_" + c.id, ["users", "bots", "groups", "channels"]); return true; } catch (e) {}
-    }
-    return false;
+  // Mini app opened from the keyboard button gets no initData, so the server cannot prepare the card
+  // for shareMessage. Reopen the same app through the bot's direct Mini App link (…/app?startapp=share_<id>):
+  // direct-link launches carry initData, and on load the app opens the share sheet itself (see autoShareFromLink).
+  const relaunchViaDirectLink = () => {
+    if (!tg || typeof tg.openTelegramLink !== "function") return false;
+    if (/^share_\d+$/.test(shareStartParam())) return false; // already relaunched: never loop
+    try { tg.openTelegramLink("https://t.me/Auto_Help_app/app?startapp=share_" + c.id); return true; } catch (e) { return false; }
   };
   const canShare = tg && tg.initData && typeof tg.shareMessage === "function" && ver("8.0");
   if (canShare) {
@@ -796,22 +802,21 @@ async function shareCar(c){
       j = await r.json();
     } catch (e) { j = null; } finally { SHARE_BUSY = false; }
     if (j && j.ok && j.id) {
-      let failed = false;
-      const onFail = ev => {
-        if (failed || (ev && ev.error === "USER_DECLINED")) return;
-        failed = true;
-        try { tg.offEvent("shareMessageFailed", onFail); } catch (e) {}
-        pickInline();
-      };
-      try { tg.onEvent("shareMessageFailed", onFail); } catch (e) {}
       try {
-        tg.shareMessage(j.id, ok => { if (ok) toast("✅ Отправлено"); try { tg.offEvent("shareMessageFailed", onFail); } catch (e) {} });
+        tg.shareMessage(j.id, ok => { if (ok) toast("✅ Отправлено"); });
         return;
-      } catch (e) { failed = true; }
+      } catch (e) {}
     }
   }
-  if (pickInline()) return;
-  toast("Обновите Telegram, чтобы выбрать, кому отправить авто");
+  if (relaunchViaDirectLink()) return;
+  toast("Не получилось открыть выбор чатов. Откройте каталог через кнопку меню и попробуйте ещё раз");
+}
+function autoShareFromLink(){
+  const m = shareStartParam().match(/^share_(\d+)$/);
+  if (!m || !tg || !tg.initData) return;
+  const id = +m[1];
+  const c = (typeof CARS !== "undefined" && CARS.find(x => x.id === id)) || {id};
+  setTimeout(() => shareCar(c), 400);
 }
 let STORY_BUSY = false;
 async function shareStory(c){
@@ -952,6 +957,7 @@ function requestedCarId(){
   renderPills(); renderList();
   const cid = requestedCarId(); if(cid) openDetail(cid);
   else if (/#(calc|lease|leasing)\b/i.test(location.hash)) setTab("calc");
+  autoShareFromLink();
 })();
 </script>
 </body>
