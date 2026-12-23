@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <title>AUTO-HELP — авто в наличии</title>
 <script>
-window.AH_VERSION = "1798051451";
+window.AH_VERSION = "1798051961";
 (function(){
   if (!window.fetch) return;
   fetch("version.json?t=" + Date.now(), {cache:"no-store"})
@@ -27,7 +27,7 @@ window.AH_VERSION = "1798051451";
 </script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1798051451") format("truetype")}
+@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1798051961") format("truetype")}
 :root{
   --blue:#1a6dff; --blue-d:#0b4fd1; --blue-l:#e8f0ff; --bg:#ffffff; --card:#f4f6fa; --line:#e4e8ef;
   --text:#111827; --muted:#7b8494; --ok:#16a34a; --r:16px;
@@ -201,8 +201,8 @@ input,select{font:inherit;color:var(--text)}
 .crow b{font-size:16px}
 .mini{padding:8px 14px;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;font-size:14px}
 #vCatalog .list{padding-bottom:12px}
-.ahst{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto calc(150px + var(--safe-b));padding:9px 14px;width:max-content;max-width:calc(100% - 24px);border:1px solid var(--line);border-radius:999px;background:#fff;color:#6b7280;font-size:12.5px;cursor:pointer;opacity:.0;transition:opacity .3s;-webkit-tap-highlight-color:transparent}
-.ahst.on{opacity:1}
+.ahst{display:none;align-items:center;justify-content:center;gap:8px;margin:10px auto calc(150px + var(--safe-b));padding:9px 14px;width:max-content;max-width:calc(100% - 24px);border:1px solid var(--line);border-radius:999px;background:#fff;color:#6b7280;font-size:12.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ahst.on{display:flex}
 .ahst b{color:#111827;font-weight:700}
 .ahst svg{width:15px;height:15px;flex:0 0 auto}
 .ahst .go{color:#1a6dff;font-weight:700}
@@ -210,7 +210,7 @@ input,select{font:inherit;color:var(--text)}
 </head>
 <body>
 <header class="hdr">
-  <div class="logo"><img src="logo.png?v=1798051451" alt="AUTO-HELP" width="106" height="52"></div>
+  <div class="logo"><img src="logo.png?v=1798051961" alt="AUTO-HELP" width="106" height="52"></div>
   <div class="soc" id="soc"></div>
 </header>
 
@@ -220,7 +220,7 @@ input,select{font:inherit;color:var(--text)}
   </div>
   <div class="meta" id="meta"></div>
   <div class="list" id="list"></div>
-  <div class="ahst" id="ahStats" role="button" aria-label="Статистика посещений"><svg viewBox="0 0 24 24" fill="none" stroke="#1a6dff" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Сегодня <b id="ahsT">—</b> · Всего <b id="ahsA">—</b></span><span class="go">Статистика ›</span></div>
+  <div class="ahst" id="ahStats" role="button"></div>
 </main>
 
 <main id="vDetail" class="hidden"></main>
@@ -373,7 +373,7 @@ function e164(tel){
 function callLandingUrl(tel, name){
   const d = phoneDigits(tel);
   if (!d) return "";
-  const ver = (window.AH_VERSION && window.AH_VERSION !== "1798051451") ? window.AH_VERSION : "";
+  const ver = (window.AH_VERSION && window.AH_VERSION !== "1798051961") ? window.AH_VERSION : "";
   const q = "n=" + encodeURIComponent(d)
     + (name ? "&name=" + encodeURIComponent(name) : "")
     + (ver ? "&v=" + encodeURIComponent(ver) : "");
@@ -1071,20 +1071,22 @@ function requestedCarId(){
   setTimeout(() => { try{ if(!st.detail) send({t:"page_view", n:st.tab || "catalog"}); }catch(e){} }, 1200);
   document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden") flush(); });
 
-  /* счётчик внизу каталога: тап открывает подробную статистику */
+  /* счётчик внизу каталога: виден только владельцу (сервер проверяет подпись Telegram initData) */
   try{
     const box = document.getElementById("ahStats");
-    if(box){
+    const tgw = window.Telegram && window.Telegram.WebApp;
+    if(box && tgw && tgw.initData){
+      let dash = "";
       const nf = n => String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-      const load = () => fetch(AHS + "/api/counter", {cache:"no-store", credentials:"omit"}).then(r => r.ok ? r.json() : null).then(j => {
-        if(!j) return; document.getElementById("ahsT").textContent = nf(j.today); document.getElementById("ahsA").textContent = nf(j.total); box.classList.add("on");
+      const load = () => fetch(AHS + "/api/counter", {cache:"no-store", credentials:"omit", headers:{"X-Tg-Init-Data": tgw.initData}}).then(r => r.ok ? r.json() : null).then(j => {
+        if(!j || !j.dash_url) return; dash = j.dash_url;
+        box.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#1a6dff" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Сегодня <b>' + nf(j.today) + '</b> · Всего <b>' + nf(j.total) + '</b></span><span class="go">Статистика ›</span>'; box.classList.add("on");
       }).catch(() => {});
       setTimeout(load, 1500);
       box.addEventListener("click", () => {
-        const url = AHS + "/";
-        try{ quiet = Date.now() + 1500; const tgw = window.Telegram && window.Telegram.WebApp;
-          if(tgw && tgw.initData && typeof tgw.openLink === "function"){ tgw.openLink(url); return; } }catch(e){}
-        window.open(url, "_blank", "noopener") || (location.href = url);
+        if(!dash) return;
+        try{ quiet = Date.now() + 1500; if(typeof tgw.openLink === "function"){ tgw.openLink(dash); return; } }catch(e){}
+        window.open(dash, "_blank", "noopener");
       });
     }
   }catch(e){}
