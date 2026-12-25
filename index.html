@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <title>AUTO-HELP — авто в наличии</title>
 <script>
-window.AH_VERSION = "1798207832";
+window.AH_VERSION = "1798210401";
 (function(){
   if (!window.fetch) return;
   fetch("version.json?t=" + Date.now(), {cache:"no-store"})
@@ -27,7 +27,7 @@ window.AH_VERSION = "1798207832";
 </script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1798207832") format("truetype")}
+@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1798210401") format("truetype")}
 :root{
   --blue:#1a6dff; --blue-d:#0b4fd1; --blue-l:#e8f0ff; --bg:#ffffff; --card:#f4f6fa; --line:#e4e8ef;
   --text:#111827; --muted:#7b8494; --ok:#16a34a; --r:16px;
@@ -216,15 +216,24 @@ input,select{font:inherit;color:var(--text)}
 .ahcity .cr .t{height:5px;background:var(--card);border-radius:4px;margin-top:4px;overflow:hidden}
 .ahcity .cr .t i{display:block;height:100%;background:linear-gradient(90deg,#1a6dff,#4c8dff);border-radius:4px}
 .ahcity .note{color:#7b8494;font-size:12px;margin-top:6px}
+/* e-leasing video banner */
+.lease-banner{display:block;margin:12px 12px 2px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:#c9d8f2;box-shadow:0 4px 14px rgba(17,40,90,.08);position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lease-banner:active{transform:scale(.985)}
+.lease-banner video{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;pointer-events:none;background:#c9d8f2}
 </style>
 </head>
 <body>
 <header class="hdr">
-  <div class="logo"><img src="logo.png?v=1798207832" alt="AUTO-HELP" width="106" height="52"></div>
+  <div class="logo"><img src="logo.png?v=1798210401" alt="AUTO-HELP" width="106" height="52"></div>
   <div class="soc" id="soc"></div>
 </header>
 
 <main id="vCatalog">
+  <a class="lease-banner" id="leaseBanner" href="#calc" aria-label="Є-Лізинг — открыть калькулятор лизинга">
+    <video id="leaseBannerVideo" autoplay muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture poster="e_leasing_banner_poster.jpg?v=1798210401">
+      <source src="e_leasing_banner.mp4?v=1798210401" type="video/mp4">
+    </video>
+  </a>
   <div class="bar"><div class="pills" id="pills"></div>
     <button class="sortbtn" id="sortBtn" aria-label="Сортировка и фильтры"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a6dff" stroke-width="2" stroke-linecap="round"><path d="M3 6h12M3 12h8M3 18h5M17 4v16M17 20l-3-3M17 20l3-3"/></svg><i class="dot hidden" id="fDot"></i></button>
   </div>
@@ -384,7 +393,7 @@ function e164(tel){
 function callLandingUrl(tel, name){
   const d = phoneDigits(tel);
   if (!d) return "";
-  const ver = (window.AH_VERSION && window.AH_VERSION !== "1798207832") ? window.AH_VERSION : "";
+  const ver = (window.AH_VERSION && window.AH_VERSION !== "1798210401") ? window.AH_VERSION : "";
   const q = "n=" + encodeURIComponent(d)
     + (name ? "&name=" + encodeURIComponent(name) : "")
     + (ver ? "&v=" + encodeURIComponent(ver) : "");
@@ -1120,6 +1129,36 @@ function requestedCarId(){
       });
     }
   }catch(e){}
+})();
+</script>
+<script>
+/* ---- Є-Лізинг video banner: autoplay + seamless loop, tap opens the leasing calculator ---- */
+(function(){
+  var v = document.getElementById("leaseBannerVideo"), b = document.getElementById("leaseBanner");
+  if (b) b.addEventListener("click", function(e){
+    e.preventDefault();
+    try { haptic(); } catch (x) {}
+    try { setTab("calc"); } catch (x) { location.hash = "calc"; }
+    window.scrollTo(0, 0);
+  });
+  if (!v) return;
+  v.muted = true; v.defaultMuted = true; v.setAttribute("muted", "");
+  v.playsInline = true; v.loop = true; v.controls = false;
+  var kick = function(){
+    if (document.hidden) return;
+    v.muted = true;
+    try { var p = v.play(); if (p && p.catch) p.catch(function(){}); } catch (x) {}
+  };
+  v.addEventListener("pause", function(){ setTimeout(kick, 60); });
+  v.addEventListener("ended", function(){ try { v.currentTime = 0; } catch (x) {} kick(); });
+  v.addEventListener("loadeddata", kick);
+  v.addEventListener("canplay", kick);
+  document.addEventListener("visibilitychange", kick);
+  window.addEventListener("pageshow", kick);
+  window.addEventListener("focus", kick);
+  ["touchstart", "pointerdown", "click"].forEach(function(ev){ document.addEventListener(ev, kick, {passive:true}); });
+  document.querySelectorAll(".tab").forEach(function(t){ t.addEventListener("click", function(){ setTimeout(kick, 80); }); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", kick); else kick();
 })();
 </script>
 </body>
