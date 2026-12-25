@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <title>AUTO-HELP — авто в наличии</title>
 <script>
-window.AH_VERSION = "1798206960";
+window.AH_VERSION = "1798207832";
 (function(){
   if (!window.fetch) return;
   fetch("version.json?t=" + Date.now(), {cache:"no-store"})
@@ -27,7 +27,7 @@ window.AH_VERSION = "1798206960";
 </script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1798206960") format("truetype")}
+@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1798207832") format("truetype")}
 :root{
   --blue:#1a6dff; --blue-d:#0b4fd1; --blue-l:#e8f0ff; --bg:#ffffff; --card:#f4f6fa; --line:#e4e8ef;
   --text:#111827; --muted:#7b8494; --ok:#16a34a; --r:16px;
@@ -206,11 +206,21 @@ input,select{font:inherit;color:var(--text)}
 .ahst b{color:#111827;font-weight:700}
 .ahst svg{width:15px;height:15px;flex:0 0 auto}
 .ahst .go{color:#1a6dff;font-weight:700}
+.ahst{margin-bottom:10px}
+.ahcity{display:none;margin:0 12px calc(150px + var(--safe-b));padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:#fff;color:#111827;font-size:13px}
+.ahcity.on{display:block}
+.ahcity h3{margin:0 0 8px;font-size:14px;font-weight:800}
+.ahcity .cr{margin:7px 0}
+.ahcity .cr .r{display:flex;justify-content:space-between;gap:8px}
+.ahcity .cr .r span:last-child{color:#6b7280;white-space:nowrap}
+.ahcity .cr .t{height:5px;background:var(--card);border-radius:4px;margin-top:4px;overflow:hidden}
+.ahcity .cr .t i{display:block;height:100%;background:linear-gradient(90deg,#1a6dff,#4c8dff);border-radius:4px}
+.ahcity .note{color:#7b8494;font-size:12px;margin-top:6px}
 </style>
 </head>
 <body>
 <header class="hdr">
-  <div class="logo"><img src="logo.png?v=1798206960" alt="AUTO-HELP" width="106" height="52"></div>
+  <div class="logo"><img src="logo.png?v=1798207832" alt="AUTO-HELP" width="106" height="52"></div>
   <div class="soc" id="soc"></div>
 </header>
 
@@ -221,6 +231,7 @@ input,select{font:inherit;color:var(--text)}
   <div class="meta" id="meta"></div>
   <div class="list" id="list"></div>
   <div class="ahst" id="ahStats" role="button" aria-label="Статистика посещений"><svg viewBox="0 0 24 24" fill="none" stroke="#1a6dff" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Сегодня <b id="ahsT">—</b> · Всего <b id="ahsA">—</b></span><span class="go">Статистика ›</span></div>
+  <div class="ahcity" id="ahCities" aria-label="Просмотры по городам"></div>
 </main>
 
 <main id="vDetail" class="hidden"></main>
@@ -373,7 +384,7 @@ function e164(tel){
 function callLandingUrl(tel, name){
   const d = phoneDigits(tel);
   if (!d) return "";
-  const ver = (window.AH_VERSION && window.AH_VERSION !== "1798206960") ? window.AH_VERSION : "";
+  const ver = (window.AH_VERSION && window.AH_VERSION !== "1798207832") ? window.AH_VERSION : "";
   const q = "n=" + encodeURIComponent(d)
     + (name ? "&name=" + encodeURIComponent(name) : "")
     + (ver ? "&v=" + encodeURIComponent(ver) : "");
@@ -1072,6 +1083,26 @@ function requestedCarId(){
   setTimeout(() => { try{ if(!st.detail) send({t:"page_view", n:st.tab || "catalog"}); }catch(e){} }, 1200);
   document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden") flush(); });
 
+  /* просмотры по городам (открытая статистика внизу каталога) */
+  try{
+    const cb = document.getElementById("ahCities");
+    if(cb){
+      const esc2 = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      const nf2 = n => String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      const loadCities = () => fetch(AHS + "/api/summary?period=all", {cache:"no-store", credentials:"omit"}).then(r => r.ok ? r.json() : null).then(j => {
+        if(!j || !Array.isArray(j.cities)) return;
+        const known = j.cities.filter(x => !x.unknown).slice(0, 10), unk = j.cities.find(x => x.unknown);
+        const mx = Math.max(1, ...known.map(x => x.n));
+        let h = "<h3>🏙 Просмотры по городам</h3>";
+        if(!known.length) h += '<div class="note">Города появятся после новых заходов — учёт городов ведётся с 25.12.2026.</div>';
+        h += known.map((x, i) => '<div class="cr"><div class="r"><span>' + (i + 1) + '. ' + esc2(x.k) + (x.country && x.country !== "Украина" ? " · " + esc2(x.country) : "") + '</span><span>' + nf2(x.n) + ' · ' + nf2(x.u) + ' чел.</span></div><div class="t"><i style="width:' + (x.n / mx * 100).toFixed(1) + '%"></i></div></div>').join("");
+        if(unk && known.length) h += '<div class="note">Без города: ' + nf2(unk.n) + ' (заходы до 25.12.2026)</div>';
+        h += '<div class="note">За всё время · по IP посетителя, без точного адреса</div>';
+        cb.innerHTML = h; cb.classList.add("on");
+      }).catch(() => {});
+      setTimeout(loadCities, 1800);
+    }
+  }catch(e){}
   /* счётчик внизу каталога: тап открывает подробную статистику */
   try{
     const box = document.getElementById("ahStats");
