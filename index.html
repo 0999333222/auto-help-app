@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <title>AUTO-HELP — авто в наличии</title>
 <script>
-window.AH_VERSION = "1798624623";
+window.AH_VERSION = "1798859232";
 (function(){
   if (!window.fetch) return;
   fetch("version.json?t=" + Date.now(), {cache:"no-store"})
@@ -27,7 +27,7 @@ window.AH_VERSION = "1798624623";
 </script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1798624623") format("truetype")}
+@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1798859232") format("truetype")}
 :root{
   --blue:#1a6dff; --blue-d:#0b4fd1; --blue-l:#e8f0ff; --bg:#ffffff; --card:#f4f6fa; --line:#e4e8ef;
   --text:#111827; --muted:#7b8494; --ok:#16a34a; --r:16px;
@@ -178,6 +178,28 @@ input,select{font:inherit;color:var(--text)}
 .res .m{font-size:28px;font-weight:800}
 .res .d{font-size:13px;opacity:.9;margin-top:4px}
 .note{margin-top:10px;font-size:13.5px;font-weight:600}
+/* leasing sliders (car card) */
+.calc.sl{padding:0;border:0;background:transparent;margin:12px 14px 14px}
+.slp{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 10px;margin-bottom:10px}
+.slp .slh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--muted);font-weight:600;margin:0 0 6px}
+.slp .slh .slr{color:var(--text);font-size:16px;font-weight:800;white-space:nowrap}
+.slp .slh .slr small{font-weight:700;color:var(--muted);font-size:13px;margin-left:6px}
+.slbox{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;margin-bottom:4px}
+.slbox:focus-within{border-color:var(--blue)}
+.slbox input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:18px;font-weight:700;padding:10px 0}
+.slbox .u{font-size:16px;font-weight:700;color:var(--muted)}
+.rng{-webkit-appearance:none;appearance:none;display:block;width:100%;height:36px;margin:2px 0 0;padding:0;background:transparent;outline:none;touch-action:none;cursor:pointer}
+.rng::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(to right,var(--blue) 0,var(--blue) var(--p,0%),#dfe4ec var(--p,0%),#dfe4ec 100%)}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:#fff;border:3px solid var(--blue);box-shadow:0 2px 6px rgba(17,40,90,.25)}
+.rng:active::-webkit-slider-thumb{transform:scale(1.08)}
+.rng::-moz-range-track{height:6px;border-radius:999px;background:#dfe4ec}
+.rng::-moz-range-progress{height:6px;border-radius:999px;background:var(--blue)}
+.rng::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--blue);box-shadow:0 2px 6px rgba(17,40,90,.25)}
+.slt{position:relative;height:16px;margin:0 14px;font-size:11.5px;color:var(--muted);font-weight:600}
+.slt span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.slt span:first-child{transform:none}
+.slt span:last-child{transform:translateX(-100%)}
+.calc.sl .res{margin-top:4px}
 .disc{margin-top:6px;font-size:12px;color:var(--muted)}
 .lease-terms{margin:0 14px 16px}
 .lease-terms .sect{padding:4px 0 8px}
@@ -224,14 +246,14 @@ input,select{font:inherit;color:var(--text)}
 </head>
 <body>
 <header class="hdr">
-  <div class="logo"><img src="logo.png?v=1798624623" alt="AUTO-HELP" width="106" height="52"></div>
+  <div class="logo"><img src="logo.png?v=1798859232" alt="AUTO-HELP" width="106" height="52"></div>
   <div class="soc" id="soc"></div>
 </header>
 
 <main id="vCatalog">
   <a class="lease-banner" id="leaseBanner" href="#calc" aria-label="Є-Лізинг — открыть калькулятор лизинга">
-    <video id="leaseBannerVideo" autoplay muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture poster="e_leasing_banner_poster.jpg?v=1798624623">
-      <source src="e_leasing_banner.mp4?v=1798624623" type="video/mp4">
+    <video id="leaseBannerVideo" autoplay muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture poster="e_leasing_banner_poster.jpg?v=1798859232">
+      <source src="e_leasing_banner.mp4?v=1798859232" type="video/mp4">
     </video>
   </a>
   <div class="bar"><div class="pills" id="pills"></div>
@@ -393,7 +415,7 @@ function e164(tel){
 function callLandingUrl(tel, name){
   const d = phoneDigits(tel);
   if (!d) return "";
-  const ver = (window.AH_VERSION && window.AH_VERSION !== "1798624623") ? window.AH_VERSION : "";
+  const ver = (window.AH_VERSION && window.AH_VERSION !== "1798859232") ? window.AH_VERSION : "";
   const q = "n=" + encodeURIComponent(d)
     + (name ? "&name=" + encodeURIComponent(name) : "")
     + (ver ? "&v=" + encodeURIComponent(ver) : "");
@@ -666,8 +688,83 @@ function fmtAmount(v, code, cur){
   return grp(String(n)) + " " + sym;
 }
 
+/* ---------- car card calculator with sliders (same leaseLocal/api math as calcWidget) ---------- */
+function calcWidgetSliders(host, {price=null, currency="USD"}={}){
+  const L = CFG.lease; const code = currency || "USD"; const cur = L.currencies[code] || L.currencies.USD;
+  const sym = cur.symbol || "$";
+  const base = +price || +cur.price.default;
+  const s = {price: base, down: L.down.default, term: L.term.default};
+  const dMin = +L.down.min, dMax = +L.down.max, tMin = +L.term.min, tMax = +L.term.max;
+  let pMin = Math.max(+cur.price.min, Math.round(base * 0.7 / 50) * 50);
+  let pMax = Math.min(+cur.price.max, Math.round(base * 1.5 / 50) * 50);
+  if (pMin >= base) pMin = Math.max(+cur.price.min, Math.floor(base));
+  if (pMax <= base) pMax = Math.min(+cur.price.max, Math.ceil(base));
+  const pStep = 1;
+  const leaseNote = "Лизинг выдаётся в 🇺🇦 гривне без привязки к курсу 🇺🇸 USD";
+  const ticks = (vals, lo, hi, f) => vals.map(v => '<span style="left:' + ((v - lo) / (hi - lo) * 100).toFixed(3) + '%">' + f(v) + '</span>').join("");
+  const mid = (a, b) => (a + b) / 2;
+  host.innerHTML = '<div class="calc sl">'
+    + '<div class="slp">'
+    + '<div class="slh"><span>Стоимость авто</span></div>'
+    + '<div class="slbox"><input data-r="pricein" inputmode="decimal" autocomplete="off" aria-label="Стоимость авто"><span class="u">' + esc(sym) + '</span></div>'
+    + '<input type="range" class="rng" data-r="price" min="' + pMin + '" max="' + pMax + '" step="' + pStep + '" aria-label="Стоимость авто">'
+    + '<div class="slt">' + ticks([pMin, Math.round(mid(pMin, pMax)), pMax], pMin, pMax, v => fmt(v) + " " + sym) + '</div>'
+    + '</div>'
+    + '<div class="slp">'
+    + '<div class="slh"><span>Аванс</span><span class="slr" data-v="down"></span></div>'
+    + '<input type="range" class="rng" data-r="down" min="' + dMin + '" max="' + dMax + '" step="1" aria-label="Аванс">'
+    + '<div class="slt">' + ticks([dMin, mid(dMin, dMax), dMax], dMin, dMax, v => v + "%") + '</div>'
+    + '</div>'
+    + '<div class="slp">'
+    + '<div class="slh"><span>Срок</span><span class="slr" data-v="term"></span></div>'
+    + '<input type="range" class="rng" data-r="term" min="' + tMin + '" max="' + tMax + '" step="1" aria-label="Срок">'
+    + '<div class="slt">' + ticks(Array.from({length: Math.floor((tMax - tMin) / 12) + 1}, (_, i) => tMin + i * 12), tMin, tMax, v => v + " мес") + '</div>'
+    + '</div>'
+    + '<div class="out"></div></div>' + leaseTermsHTML();
+  const q = sel => host.querySelector(sel);
+  const pin = q('[data-r="pricein"]'), rp = q('[data-r="price"]'), rd = q('[data-r="down"]'), rt = q('[data-r="term"]');
+  const fill = el => { const lo = +el.min, hi = +el.max, v = Math.min(hi, Math.max(lo, +el.value)); el.style.setProperty("--p", ((v - lo) / (hi - lo) * 100).toFixed(3) + "%"); };
+  const paint = (fromTyping) => {
+    if (!fromTyping) pin.value = s.price ? fmt(s.price) : "";
+    rp.value = Math.min(+rp.max, Math.max(+rp.min, s.price || +rp.min));
+    rd.value = s.down; rt.value = s.term;
+    [rp, rd, rt].forEach(fill);
+    q('[data-v="down"]').innerHTML = esc(fmtAmount((+s.price || 0) * s.down / 100, code, cur)) + '<small>' + (+s.down).toFixed(1).replace(".", ",") + '%</small>';
+    q('[data-v="term"]').textContent = s.term + " мес";
+  };
+  const out = q(".out");
+  let t = null, seq = 0;
+  const calc = async () => {
+    const p = +s.price;
+    if (!p) { out.innerHTML = '<div class="disc" style="margin-top:12px">Введите стоимость авто, чтобы увидеть платёж.</div>'
+      + '<div class="note">' + esc(leaseNote) + '</div><div class="disc">' + esc(L.disclaimer) + '</div>'; return; }
+    const my = ++seq; let r;
+    if (STATIC_MODE) r = leaseLocal(L, code, p, s.down, s.term);
+    else { try { r = await api("api/lease", {price: p, down: s.down, term: s.term, currency: code}); } catch(_) { r = leaseLocal(L, code, p, s.down, s.term); } }
+    if (my !== seq) return;
+    if (!r.ok) { out.innerHTML = '<div class="err">' + esc(r.error) + '</div>'; return; }
+    out.innerHTML = '<div class="res"><div class="l">Ежемесячный платёж</div><div class="m">' + esc(r.monthly) + '</div>'
+      + '<div class="d">Стоимость ' + esc(r.price) + ' · аванс ' + r.down_percent + '% (' + esc(r.down_amount) + ') · ' + r.term + ' мес.</div></div>'
+      + '<div class="note">' + esc(r.note) + '</div><div class="disc">' + esc(r.disclaimer) + '</div>';
+  };
+  const run = (delay) => { clearTimeout(t); if (!delay) calc(); else t = setTimeout(calc, delay); };
+  rp.oninput = () => { s.price = +rp.value; paint(); run(0); };
+  rd.oninput = () => { s.down = +rd.value; paint(); run(0); };
+  rt.oninput = () => { s.term = +rt.value; paint(); run(0); };
+  [rp, rd, rt].forEach(el => el.addEventListener("change", () => haptic()));
+  pin.oninput = () => {
+    const v = parseFloat(pin.value.replace(/\s/g, "").replace(",", "."));
+    s.price = isFinite(v) ? v : 0;
+    paint(true); run(250);
+  };
+  pin.onblur = () => { pin.value = s.price ? fmt(s.price) : ""; };
+  pin.onfocus = () => { try { pin.select(); } catch(_) {} };
+  paint(); run(0);
+}
+
 /* ---------- calculator (server uses the bot's own calculate_lease) ---------- */
-function calcWidget(host, {price=null, currency="USD", fixedCurrency=false}={}){
+function calcWidget(host, {price=null, currency="USD", fixedCurrency=false, sliders=false}={}){
+  if (sliders) return calcWidgetSliders(host, {price, currency});
   const L = CFG.lease; const s = {cur: currency, price: price||"", down: L.down.default, term: L.term.default};
   const curs = Object.keys(L.currencies);
   const leaseNote = "Лизинг выдаётся в 🇺🇦 гривне без привязки к курсу 🇺🇸 USD";
@@ -781,7 +878,7 @@ function openDetail(id){
   const igh=$("#igh"); if(igh) igh.onclick=()=>shareIg(c);
   const cpl=$("#cpl"); if(cpl){ cpl.onclick=()=>copyCarLink(c); prefetchStory(c.id).then(j=>{ if(j&&j.link) c.__link=j.link; },()=>{}); }
   prefetchStory(c.id); prefetchIgFile(c.id);
-  calcWidget($("#dCalc"), {price: c.price, currency: c.currency, fixedCurrency: true});
+  calcWidget($("#dCalc"), {price: c.price, currency: c.currency, fixedCurrency: true, sliders: true});
   show("vDetail"); window.scrollTo(0,0);
   if (tg) { tg.BackButton.show(); }
 }
