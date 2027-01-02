@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <title>AUTO-HELP — авто в наличии</title>
 <script>
-window.AH_VERSION = "1798859232";
+window.AH_VERSION = "1798870508";
 (function(){
   if (!window.fetch) return;
   fetch("version.json?t=" + Date.now(), {cache:"no-store"})
@@ -27,7 +27,7 @@ window.AH_VERSION = "1798859232";
 </script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1798859232") format("truetype")}
+@font-face{font-family:"Exo 2";font-style:italic;font-weight:800;font-display:swap;src:url("fonts/exo2-italic-800.ttf?v=1798870508") format("truetype")}
 :root{
   --blue:#1a6dff; --blue-d:#0b4fd1; --blue-l:#e8f0ff; --bg:#ffffff; --card:#f4f6fa; --line:#e4e8ef;
   --text:#111827; --muted:#7b8494; --ok:#16a34a; --r:16px;
@@ -200,6 +200,22 @@ input,select{font:inherit;color:var(--text)}
 .slt span:first-child{transform:none}
 .slt span:last-child{transform:translateX(-100%)}
 .calc.sl .res{margin-top:4px}
+/* currency dropdown + lead form (leasing calculators) */
+.slp.slcur{padding:10px 14px}
+.slp.slcur .slh{margin:0;align-items:center}
+.curdd{position:relative}
+.curbtn{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:15px;color:var(--text)}
+.curbtn svg{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.curmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:20;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(17,40,90,.14);min-width:130px;overflow:hidden}
+.curmenu button{display:block;width:100%;text-align:left;padding:11px 14px;font-weight:700;font-size:15px}
+.curmenu button.on{background:var(--blue-l);color:var(--blue)}
+.leadf{position:relative;margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 14px 14px}
+.leadh{text-align:center;font-size:16px;font-weight:700;margin:0 0 12px}
+.leadf .inp{margin-bottom:8px;background:var(--card)}
+.leadf .lhp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.leadbtn{width:100%;margin-top:4px;padding:14px;font-size:16px}
+.leaderr{color:#c62828;font-size:13.5px;font-weight:600;margin:2px 0 6px}
+.leadok{margin-top:10px;text-align:center;font-weight:700;color:var(--ok);font-size:15px}
 .disc{margin-top:6px;font-size:12px;color:var(--muted)}
 .lease-terms{margin:0 14px 16px}
 .lease-terms .sect{padding:4px 0 8px}
@@ -246,14 +262,14 @@ input,select{font:inherit;color:var(--text)}
 </head>
 <body>
 <header class="hdr">
-  <div class="logo"><img src="logo.png?v=1798859232" alt="AUTO-HELP" width="106" height="52"></div>
+  <div class="logo"><img src="logo.png?v=1798870508" alt="AUTO-HELP" width="106" height="52"></div>
   <div class="soc" id="soc"></div>
 </header>
 
 <main id="vCatalog">
   <a class="lease-banner" id="leaseBanner" href="#calc" aria-label="Є-Лізинг — открыть калькулятор лизинга">
-    <video id="leaseBannerVideo" autoplay muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture poster="e_leasing_banner_poster.jpg?v=1798859232">
-      <source src="e_leasing_banner.mp4?v=1798859232" type="video/mp4">
+    <video id="leaseBannerVideo" autoplay muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture poster="e_leasing_banner_poster.jpg?v=1798870508">
+      <source src="e_leasing_banner.mp4?v=1798870508" type="video/mp4">
     </video>
   </a>
   <div class="bar"><div class="pills" id="pills"></div>
@@ -415,7 +431,7 @@ function e164(tel){
 function callLandingUrl(tel, name){
   const d = phoneDigits(tel);
   if (!d) return "";
-  const ver = (window.AH_VERSION && window.AH_VERSION !== "1798859232") ? window.AH_VERSION : "";
+  const ver = (window.AH_VERSION && window.AH_VERSION !== "1798870508") ? window.AH_VERSION : "";
   const q = "n=" + encodeURIComponent(d)
     + (name ? "&name=" + encodeURIComponent(name) : "")
     + (ver ? "&v=" + encodeURIComponent(ver) : "");
@@ -688,27 +704,59 @@ function fmtAmount(v, code, cur){
   return grp(String(n)) + " " + sym;
 }
 
-/* ---------- car card calculator with sliders (same leaseLocal/api math as calcWidget) ---------- */
-function calcWidgetSliders(host, {price=null, currency="USD"}={}){
-  const L = CFG.lease; const code = currency || "USD"; const cur = L.currencies[code] || L.currencies.USD;
-  const sym = cur.symbol || "$";
-  const base = +price || +cur.price.default;
-  const s = {price: base, down: L.down.default, term: L.term.default};
+/* ---------- leasing calculators with sliders (same leaseLocal/api math as calcWidget) ---------- */
+const LEASE_LEAD_API = "https://173-242-48-163.sslip.io/stats/api/lease-lead";
+function leaseRate(){ // UAH per 1 USD, derived from the lease config (450 000 грн = 9 900 $)
+  try { const c = CFG.lease.currencies; const r = (+c.UAH.price.default) / (+c.USD.price.default); return r > 0 ? r : 45.4545454545; } catch(e) { return 45.4545454545; }
+}
+function leaseConvert(v, from, to){
+  if (!v || from === to) return v;
+  const r = leaseRate();
+  return to === "UAH" ? Math.round(v * r) : Math.round(v / r);
+}
+function uaPhoneDigits(v){
+  let d = String(v || "").replace(/\D/g, "");
+  if (d.length === 10 && d.startsWith("0")) d = "380" + d.slice(1);
+  if (d.length === 9) d = "380" + d;
+  return d;
+}
+function uaPhoneOk(v){ const d = uaPhoneDigits(v); return d.length === 12 && d.startsWith("380"); }
+function uaPhonePretty(v){ const d = uaPhoneDigits(v); return d.length === 12 ? "+380 " + d.slice(3,5) + " " + d.slice(5,8) + " " + d.slice(8,10) + " " + d.slice(10,12) : String(v || ""); }
+
+function calcWidgetSliders(host, {price=null, currency="USD", car=null, source="card"}={}){
+  const L = CFG.lease;
+  const curs = Object.keys(L.currencies);
+  let code = L.currencies[currency] ? currency : "USD";
+  let cur = L.currencies[code];
   const dMin = +L.down.min, dMax = +L.down.max, tMin = +L.term.min, tMax = +L.term.max;
-  let pMin = Math.max(+cur.price.min, Math.round(base * 0.7 / 50) * 50);
-  let pMax = Math.min(+cur.price.max, Math.round(base * 1.5 / 50) * 50);
-  if (pMin >= base) pMin = Math.max(+cur.price.min, Math.floor(base));
-  if (pMax <= base) pMax = Math.min(+cur.price.max, Math.ceil(base));
-  const pStep = 1;
+  const s = {price: +price || +cur.price.default, down: L.down.default, term: L.term.default};
   const leaseNote = "Лизинг выдаётся в 🇺🇦 гривне без привязки к курсу 🇺🇸 USD";
   const ticks = (vals, lo, hi, f) => vals.map(v => '<span style="left:' + ((v - lo) / (hi - lo) * 100).toFixed(3) + '%">' + f(v) + '</span>').join("");
   const mid = (a, b) => (a + b) / 2;
+  const sym = () => cur.symbol || (code === "UAH" ? "грн" : "$");
+  const curLabel = c => c === "UAH" ? "🇺🇦 UAH" : (c === "USD" ? "🇺🇸 USD" : esc(c));
+  const range = () => {
+    const base = +s.price || +cur.price.default;
+    const cmin = +cur.price.min, cmax = +cur.price.max;
+    const stepR = code === "UAH" ? 1000 : 50;
+    let lo = Math.max(cmin, Math.round(base * 0.7 / stepR) * stepR);
+    let hi = Math.min(cmax, Math.round(base * 1.5 / stepR) * stepR);
+    if (lo >= base) lo = Math.max(cmin, Math.floor(base));
+    if (hi <= base) hi = Math.min(cmax, Math.ceil(base));
+    if (lo >= hi) { lo = cmin; hi = cmax; }
+    return {lo, hi};
+  };
+  let last = null; // last successful result, for the lead form
   host.innerHTML = '<div class="calc sl">'
+    + '<div class="slp slcur"><div class="slh"><span>Валюта</span><div class="curdd" data-r="curdd">'
+    + '<button type="button" class="curbtn" data-r="curbtn" aria-haspopup="listbox" aria-expanded="false"><span data-v="cur"></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>'
+    + '<div class="curmenu hidden" data-r="curmenu" role="listbox">' + curs.map(c => '<button type="button" role="option" data-c="' + esc(c) + '">' + curLabel(c) + '</button>').join("") + '</div>'
+    + '</div></div></div>'
     + '<div class="slp">'
     + '<div class="slh"><span>Стоимость авто</span></div>'
-    + '<div class="slbox"><input data-r="pricein" inputmode="decimal" autocomplete="off" aria-label="Стоимость авто"><span class="u">' + esc(sym) + '</span></div>'
-    + '<input type="range" class="rng" data-r="price" min="' + pMin + '" max="' + pMax + '" step="' + pStep + '" aria-label="Стоимость авто">'
-    + '<div class="slt">' + ticks([pMin, Math.round(mid(pMin, pMax)), pMax], pMin, pMax, v => fmt(v) + " " + sym) + '</div>'
+    + '<div class="slbox"><input data-r="pricein" inputmode="decimal" autocomplete="off" aria-label="Стоимость авто"><span class="u" data-v="sym"></span></div>'
+    + '<input type="range" class="rng" data-r="price" step="1" aria-label="Стоимость авто">'
+    + '<div class="slt" data-v="pticks"></div>'
     + '</div>'
     + '<div class="slp">'
     + '<div class="slh"><span>Аванс</span><span class="slr" data-v="down"></span></div>'
@@ -720,10 +768,28 @@ function calcWidgetSliders(host, {price=null, currency="USD"}={}){
     + '<input type="range" class="rng" data-r="term" min="' + tMin + '" max="' + tMax + '" step="1" aria-label="Срок">'
     + '<div class="slt">' + ticks(Array.from({length: Math.floor((tMax - tMin) / 12) + 1}, (_, i) => tMin + i * 12), tMin, tMax, v => v + " мес") + '</div>'
     + '</div>'
-    + '<div class="out"></div></div>' + leaseTermsHTML();
+    + '<div class="out"></div>'
+    + '<div class="leadf" data-r="lead">'
+    + '<div class="leadh">Давайте обсудим детальные условия</div>'
+    + '<input class="inp" data-r="lname" placeholder="Имя" autocomplete="name" maxlength="80">'
+    + '<input class="inp" data-r="lphone" placeholder="Телефон, например +380 67 123 45 67" inputmode="tel" autocomplete="tel" maxlength="25">'
+    + '<input class="lhp" data-r="lhp" tabindex="-1" autocomplete="off" aria-hidden="true">'
+    + '<div class="leaderr hidden" data-r="lerr"></div>'
+    + '<button type="button" class="btn p leadbtn" data-r="lsend">Оставить заявку</button>'
+    + '<div class="leadok hidden" data-r="lok">✅ Заявка отправлена! Мы скоро свяжемся с вами.</div>'
+    + '</div>'
+    + '</div>' + leaseTermsHTML();
   const q = sel => host.querySelector(sel);
   const pin = q('[data-r="pricein"]'), rp = q('[data-r="price"]'), rd = q('[data-r="down"]'), rt = q('[data-r="term"]');
-  const fill = el => { const lo = +el.min, hi = +el.max, v = Math.min(hi, Math.max(lo, +el.value)); el.style.setProperty("--p", ((v - lo) / (hi - lo) * 100).toFixed(3) + "%"); };
+  const fill = el => { const lo = +el.min, hi = +el.max, v = Math.min(hi, Math.max(lo, +el.value)); el.style.setProperty("--p", (hi > lo ? (v - lo) / (hi - lo) * 100 : 0).toFixed(3) + "%"); };
+  const paintRange = () => {
+    const {lo, hi} = range();
+    rp.min = lo; rp.max = hi;
+    q('[data-v="pticks"]').innerHTML = ticks([lo, Math.round(mid(lo, hi)), hi], lo, hi, v => fmt(v) + " " + sym());
+    q('[data-v="sym"]').textContent = sym();
+    q('[data-v="cur"]').textContent = code === "UAH" ? "🇺🇦 UAH" : (code === "USD" ? "🇺🇸 USD" : code);
+    host.querySelectorAll('[data-r="curmenu"] button').forEach(b => b.classList.toggle("on", b.dataset.c === code));
+  };
   const paint = (fromTyping) => {
     if (!fromTyping) pin.value = s.price ? fmt(s.price) : "";
     rp.value = Math.min(+rp.max, Math.max(+rp.min, s.price || +rp.min));
@@ -736,13 +802,14 @@ function calcWidgetSliders(host, {price=null, currency="USD"}={}){
   let t = null, seq = 0;
   const calc = async () => {
     const p = +s.price;
-    if (!p) { out.innerHTML = '<div class="disc" style="margin-top:12px">Введите стоимость авто, чтобы увидеть платёж.</div>'
+    if (!p) { last = null; out.innerHTML = '<div class="disc" style="margin-top:12px">Введите стоимость авто, чтобы увидеть платёж.</div>'
       + '<div class="note">' + esc(leaseNote) + '</div><div class="disc">' + esc(L.disclaimer) + '</div>'; return; }
     const my = ++seq; let r;
     if (STATIC_MODE) r = leaseLocal(L, code, p, s.down, s.term);
     else { try { r = await api("api/lease", {price: p, down: s.down, term: s.term, currency: code}); } catch(_) { r = leaseLocal(L, code, p, s.down, s.term); } }
     if (my !== seq) return;
-    if (!r.ok) { out.innerHTML = '<div class="err">' + esc(r.error) + '</div>'; return; }
+    if (!r.ok) { last = null; out.innerHTML = '<div class="err">' + esc(r.error) + '</div>'; return; }
+    last = {price: p, price_fmt: r.price, currency: code, down: s.down, down_amount: r.down_amount, term: s.term, monthly: r.monthly};
     out.innerHTML = '<div class="res"><div class="l">Ежемесячный платёж</div><div class="m">' + esc(r.monthly) + '</div>'
       + '<div class="d">Стоимость ' + esc(r.price) + ' · аванс ' + r.down_percent + '% (' + esc(r.down_amount) + ') · ' + r.term + ' мес.</div></div>'
       + '<div class="note">' + esc(r.note) + '</div><div class="disc">' + esc(r.disclaimer) + '</div>';
@@ -757,9 +824,61 @@ function calcWidgetSliders(host, {price=null, currency="USD"}={}){
     s.price = isFinite(v) ? v : 0;
     paint(true); run(250);
   };
-  pin.onblur = () => { pin.value = s.price ? fmt(s.price) : ""; };
+  pin.onchange = () => { paintRange(); paint(true); };
+  pin.onblur = () => { pin.value = s.price ? fmt(s.price) : ""; paintRange(); paint(); };
   pin.onfocus = () => { try { pin.select(); } catch(_) {} };
-  paint(); run(0);
+
+  // currency dropdown
+  const cbtn = q('[data-r="curbtn"]'), cmenu = q('[data-r="curmenu"]');
+  const closeMenu = () => { cmenu.classList.add("hidden"); cbtn.setAttribute("aria-expanded", "false"); };
+  cbtn.onclick = e => { e.stopPropagation(); const open = cmenu.classList.contains("hidden"); cmenu.classList.toggle("hidden", !open); cbtn.setAttribute("aria-expanded", String(open)); haptic(); };
+  document.addEventListener("click", e => { if (!q('[data-r="curdd"]').contains(e.target)) closeMenu(); });
+  cmenu.querySelectorAll("button").forEach(b => b.onclick = e => {
+    e.stopPropagation(); closeMenu();
+    const nc = b.dataset.c;
+    if (!L.currencies[nc] || nc === code) return;
+    const typed = parseFloat(String(pin.value).replace(/\s/g, "").replace(",", "."));
+    if (isFinite(typed) && typed > 0) s.price = typed;
+    s.price = leaseConvert(+s.price || 0, code, nc);
+    code = nc; cur = L.currencies[code];
+    if (!s.price) s.price = +cur.price.default;
+    haptic(); paintRange(); paint(); run(0);
+  });
+
+  // lead form
+  const lname = q('[data-r="lname"]'), lphone = q('[data-r="lphone"]'), lerr = q('[data-r="lerr"]'), lsend = q('[data-r="lsend"]'), lok = q('[data-r="lok"]');
+  try { const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; if (u) lname.value = [u.first_name, u.last_name].filter(Boolean).join(" "); } catch(e) {}
+  const showErr = m => { lerr.textContent = m; lerr.classList.remove("hidden"); };
+  lsend.onclick = async () => {
+    lerr.classList.add("hidden"); lok.classList.add("hidden");
+    const name = lname.value.trim();
+    if (!name) { showErr("Укажите имя"); lname.focus(); return; }
+    if (!uaPhoneOk(lphone.value)) { showErr("Укажите украинский номер телефона, например +380 67 123 45 67"); lphone.focus(); return; }
+    if (!last) { showErr("Сначала укажите стоимость авто, чтобы рассчитать платёж"); return; }
+    let u = null; try { u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; } catch(e) {}
+    const body = {
+      name, phone: uaPhonePretty(lphone.value), source,
+      car_id: car ? car.id : null, car_title: car ? (car.title || "") : "",
+      price: last.price, currency: last.currency, down: last.down, term: last.term,
+      tg_id: u ? u.id : null, tg_username: u ? (u.username || "") : "",
+      init_data: (tg && tg.initData) || "",
+      hp: q('[data-r="lhp"]').value || ""
+    };
+    lsend.disabled = true; lsend.textContent = "Отправляем…";
+    try {
+      const resp = await fetch(LEASE_LEAD_API, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+      const r = await resp.json().catch(() => ({}));
+      if (resp.ok && r.ok) {
+        lok.classList.remove("hidden"); lsend.classList.add("hidden");
+        try { tg.HapticFeedback.notificationOccurred("success"); } catch(_) {}
+        return;
+      }
+      showErr(r.error || "Не удалось отправить заявку. Попробуйте ещё раз или позвоните 0999-333-222");
+    } catch(_) { showErr("Нет связи. Попробуйте ещё раз или позвоните 0999-333-222"); }
+    lsend.disabled = false; lsend.textContent = "Оставить заявку";
+  };
+
+  paintRange(); paint(); run(0);
 }
 
 /* ---------- calculator (server uses the bot's own calculate_lease) ---------- */
@@ -878,7 +997,7 @@ function openDetail(id){
   const igh=$("#igh"); if(igh) igh.onclick=()=>shareIg(c);
   const cpl=$("#cpl"); if(cpl){ cpl.onclick=()=>copyCarLink(c); prefetchStory(c.id).then(j=>{ if(j&&j.link) c.__link=j.link; },()=>{}); }
   prefetchStory(c.id); prefetchIgFile(c.id);
-  calcWidget($("#dCalc"), {price: c.price, currency: c.currency, fixedCurrency: true, sliders: true});
+  calcWidgetSliders($("#dCalc"), {price: c.price, currency: c.currency || "USD", car: c, source: "card"});
   show("vDetail"); window.scrollTo(0,0);
   if (tg) { tg.BackButton.show(); }
 }
@@ -1052,7 +1171,7 @@ function setTab(t){
   st.tab=t; if(st.detail){ st.detail=null; if(tg) tg.BackButton.hide(); }
   document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on", b.dataset.tab===t));
   if(t==="catalog"){ show("vCatalog"); renderList(); }
-  if(t==="calc"){ show("vCalc"); if(!$("#calcHost").dataset.ok){ calcWidget($("#calcHost"),{currency:"UAH"}); $("#calcHost").dataset.ok=1; } }
+  if(t==="calc"){ show("vCalc"); if(!$("#calcHost").dataset.ok){ calcWidgetSliders($("#calcHost"),{currency:"UAH", source:"tab"}); $("#calcHost").dataset.ok=1; } }
   if(t==="fav"){ show("vFav"); renderFav(); }
   if(t==="contacts"){ show("vContacts"); renderContacts(); }
   window.scrollTo(0,0);
